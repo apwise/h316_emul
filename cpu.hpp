@@ -49,14 +49,14 @@ namespace h16 {
     // into M (at the old P) is discarded, so that the next instruction
     // is fetched from the new P.
     void set_py(uint16_t n) {p = y = n; fetched = false;}
-    uint16_t get_p() {return p;}
+    uint16_t get_p() const {return p;}
     void set_a(uint16_t n) {a = n;}
-    uint16_t get_a() {return a;}
+    uint16_t get_a() const {return a;}
     void set_b(uint16_t n) {b = n;}
-    uint16_t get_b() {return b;}
+    uint16_t get_b() const {return b;}
     void set_x(uint16_t n);
     void set_just_x(uint16_t n);
-    uint16_t get_x() {return x;}
+    uint16_t get_x() const {return x;}
     bool get_c() {return c;}
     int16_t get_sc() {return sc & 0x3f;}
     bool get_ea() {return ea;}
@@ -130,7 +130,9 @@ namespace h16 {
     virtual bool jump_time_to_event(uint64_t &half_cycles) = 0;
     virtual void io_polling(uint16_t instr) = 0;
   
-    void do_instr(bool &run_flag);
+    bool do_instr();
+    void unwind_instr();
+    uint16_t get_m() {return m;}
 
     void set_run(bool r) { run = r; }
     bool get_run() { return run; }
@@ -197,7 +199,7 @@ namespace h16 {
     bool ea_disable; // disable extended-addressing (after next jmp)
     bool pmi;        // previous mode indicator (ea whn interrupted)
     
-    bool melov_pending;
+    bool melov_pending, prev_melov;
    
     bool dmc_cyc;
     unsigned int dmc_dev;
