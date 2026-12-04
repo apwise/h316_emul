@@ -2220,7 +2220,7 @@ void CPU::do_instr(bool &run_flag) {
     pi = pi_pending = false; // disable interrupts
     ea = ea_allowed; // force extended addressing
     melov = melov_pending = false; // Drop MLO violation
-  } if (melov) {
+  } else if (melov) {
     break_flag = true;
     break_intr = true;
     break_addr = 062;
