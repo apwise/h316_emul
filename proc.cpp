@@ -563,8 +563,8 @@ bool Proc::dump_coemem(const std::string &filename, unsigned exec_addr) {
   std::ostream &os((ofs.is_open()) ? ofs : std::cout);
 
   last_addr = 0;
-  for (i=CORE_SIZE-1; i>=0; i--) {
-    if (modified[i]) {
+  for (i=CORE_SIZE; i>0; ) {
+    if (modified[--i]) {
       last_addr = i;
       break;
     }
