@@ -2112,7 +2112,6 @@ void CPU::do_instr(bool &run_flag) {
     }
 
     if (dmc_cyc) {
-      bool dmc_erl;
       uint16_t tmp_addr;
 
       // DMC cycle 1
