@@ -30,9 +30,9 @@
 
 using namespace h16;
 
-VDMC::VDMC(IoToPIntf &p, unsigned cc_addr)
-  : IoDev(p)
-  , cc_addr(cc_addr)
+VDMC::VDMC(IoToPIntf &_p, unsigned _cc_addr)
+  : IoDev(_p)
+  , cc_addr(_cc_addr)
 {
   master_clear();
 }

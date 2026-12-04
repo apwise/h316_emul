@@ -113,10 +113,10 @@ namespace h16 {
   
     void do_instr(bool &run_flag);
 
-    void set_run(bool x) { run = x; }
+    void set_run(bool r) { run = r; }
     bool get_run() { return run; }
 
-    void set_sbi(bool x) { start_button_interrupt = x; }
+    void set_sbi(bool i) { start_button_interrupt = i; }
     
     /*
      * The core memory 

@@ -36,10 +36,10 @@
 
 const char *FRAM::default_filename = "h16_spi_fram.bin";
 
-FRAM::FRAM(unsigned log2size, const char *filename)
-  : log2size(log2size)
-  , addr_mask((1 << log2size)-1)
-  , filename((filename) ? filename : default_filename)
+FRAM::FRAM(unsigned _log2size, const char *_filename)
+  : log2size(_log2size)
+  , addr_mask((1 << _log2size)-1)
+  , filename((_filename) ? _filename : default_filename)
   , fram(0)
   , WEL(false)
   , address(0)

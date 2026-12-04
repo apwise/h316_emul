@@ -36,7 +36,7 @@ namespace h16 {
       START_UP,   // Start-button interrupt
     };
 
-    Mfm(IoToPIntf &p);
+    Mfm(IoToPIntf &_p);
 
     IoStatus ina(uint16_t instr, int16_t &data);
     void ocp(uint16_t instr);

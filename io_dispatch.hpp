@@ -51,7 +51,7 @@ namespace h16 {
 #endif
     };
   
-    IoDispatch(IoToPIntf &p);
+    IoDispatch(IoToPIntf &_p);
     ~IoDispatch();
   
     IoStatus ina(uint16_t instr, int16_t &data);

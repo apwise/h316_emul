@@ -56,7 +56,7 @@ namespace h16 {
       }
     }
 
-    void register_callback(void *p, bool (*call_back)(void *p, int k));
+    void register_callback(void *_callback_arg, callback_t *_call_back);
   
     bool got_char(char &c);
     void putch(char c);

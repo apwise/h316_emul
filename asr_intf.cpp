@@ -39,8 +39,8 @@
 
 using namespace h16;
 
-AsrIntf::AsrIntf(IoToPIntf &p)
-  : IoDev(p)
+AsrIntf::AsrIntf(IoToPIntf &_p)
+  : IoDev(_p)
   , asr(nullptr)
 {
   asr = new ASR(*this);
@@ -190,9 +190,9 @@ IoStatus AsrIntf::ota(uint16_t instr, int16_t data)
   return status(r);
 }
 
-void AsrIntf::smk(uint16_t mask)
+void AsrIntf::smk(uint16_t msk)
 {
-  this->mask = mask & SMK_MASK;
+  this->mask = msk & SMK_MASK;
 
   if (ready && this->mask)
     p.set_interrupt(this->mask);

@@ -77,8 +77,8 @@ h16_SOURCES = 	dum.cpp \
 		plt.cpp \
 		gpl.h
 
-AM_CXXFLAGS = -Wall -Werror
-AM_CFLAGS = -Wall -Werror
+AM_CXXFLAGS = -Wall -Wshadow -Werror
+AM_CFLAGS = -Wall -Wshadow -Werror
 AUTOMAKE_OPTIONS = subdir-objects
 
 if ENABLE_GUI

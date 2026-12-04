@@ -40,8 +40,8 @@
 
 using namespace h16;
 
-ASR::ASR(GetFilenameIntf &gfn)
-  : gfn(gfn)
+ASR::ASR(GetFilenameIntf &_gfn)
+  : gfn(_gfn)
   , stdTty(StdTty::getInstance())
 {
   int i;
@@ -172,22 +172,22 @@ void ASR::echo_asrch(char c, bool from_serial)
   }
 }
 
-void ASR::set_filename(const std::string &filename, unsigned subdevice) {
+void ASR::set_filename(const std::string &_filename, unsigned subdevice) {
   assert(subdevice < 2);
   
   int f=0;
   ascii_file[subdevice] = silent_file[subdevice] = false;
 
-  if (filename[f] == '&') {
+  if (_filename[f] == '&') {
     ascii_file[subdevice] = true;
     f++;
   }
-  if (filename[f] == '@') {
+  if (_filename[f] == '@') {
     silent_file[subdevice] = true;
     f++;
   }
   
-  this->filename[subdevice] = strdup(&filename[f]);
+  filename[subdevice] = _filename.substr(f);
   pending_filename[subdevice] = true;
 }
 
@@ -216,13 +216,13 @@ void ASR::open_reader_file()
   while (!tty_file[ASR_PTR].is_open()) {
     if (!pending_filename[ASR_PTR])
       get_filename(ASR_PTR);
-    tty_file[ASR_PTR].open(filename[ASR_PTR],
+    tty_file[ASR_PTR].open(filename[ASR_PTR].c_str(),
                            (ascii_file[ASR_PTR] ? TTY_file::READ_ASCII :
                             TTY_file::READ_BINARY));
     pending_filename[ASR_PTR] = false;
     if (!tty_file[ASR_PTR].is_open())
       fprintf(stderr, "Failed to open <%s> for reading\r\n",
-              filename[ASR_PTR]);
+              filename[ASR_PTR].c_str());
     
     char_count[ASR_PTR] = 0;
   }
@@ -235,13 +235,13 @@ void ASR::open_punch_file()
   while (!tty_file[ASR_PTP].is_open()) {
     if (!pending_filename[ASR_PTP])
       get_filename(ASR_PTP);
-    tty_file[ASR_PTP].open(filename[ASR_PTP],
+    tty_file[ASR_PTP].open(filename[ASR_PTP].c_str(),
                            (ascii_file[ASR_PTP] ? TTY_file::WRITE_ASCII :
                             TTY_file::WRITE_BINARY));
     pending_filename[ASR_PTP] = false;
     if (!tty_file[ASR_PTP].is_open())
       fprintf(stderr, "Failed to open <%s> for writing\n",
-              filename[ASR_PTP]);
+              filename[ASR_PTP].c_str());
   }
   
   running[ASR_PTP] = true;

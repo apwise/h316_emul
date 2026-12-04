@@ -52,8 +52,8 @@
 
 using namespace h16;
 
-PTR::PTR(IoToPIntf &p)
-  : IoDev(p)
+PTR::PTR(IoToPIntf &_p)
+  : IoDev(_p)
 {
   master_clear();
 }
@@ -213,12 +213,12 @@ IoStatus PTR::sks(uint16_t instr)
   return status(r);
 }
 
-void PTR::smk(uint16_t mask)
+void PTR::smk(uint16_t _mask)
 {
-  this->mask = mask & SMK_MASK;
+  mask = _mask & SMK_MASK;
   
-  if (ready && this->mask)
-    p.set_interrupt(this->mask);
+  if (ready && mask)
+    p.set_interrupt(mask);
   else
     p.clear_interrupt(SMK_MASK);
 }
@@ -265,7 +265,7 @@ void PTR::event(int reason)
   }
 }
 
-void PTR::set_filename(const std::string &filename, unsigned subdevice) {
+void PTR::set_filename(const std::string &_filename, unsigned subdevice) {
   tty_file.close();
 
   eot = false;
@@ -274,7 +274,7 @@ void PTR::set_filename(const std::string &filename, unsigned subdevice) {
   tape_running = false;
   ready = false;
 
-  this->filename = filename;
+  filename = _filename;
 }
 
 DEFINE_UNEXPECTED_OTA(PTR)

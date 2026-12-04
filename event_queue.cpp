@@ -26,8 +26,8 @@
 #include "p_to_io_intf.hpp"
 #include "io_to_p_intf.hpp"
 
-EventQueue::EventQueue(IoToPIntf &p)
-  : p(p)
+EventQueue::EventQueue(IoToPIntf &_p)
+  : p(_p)
 {
 }
 

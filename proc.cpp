@@ -96,13 +96,13 @@ void Proc::exit(int code)
   set_run(false);
 }
 
-void Proc::set_limit(uint64_t half_cycles)
+void Proc::set_limit(uint64_t _half_cycles)
 {
-  event_queue.queue(get_half_cycles() + half_cycles, *mfm, Mfm::Event::LIMIT);
+  event_queue.queue(get_half_cycles() + _half_cycles, *mfm, Mfm::Event::LIMIT);
 }
-void Proc::queue_sbi(uint64_t half_cycles)
+void Proc::queue_sbi(uint64_t _half_cycles)
 {
-  event_queue.queue(get_half_cycles() + half_cycles, *mfm, Mfm::Event::START_DOWN);
+  event_queue.queue(get_half_cycles() + _half_cycles, *mfm, Mfm::Event::START_DOWN);
 }
 
 void Proc::event(int reason)
@@ -179,18 +179,18 @@ void Proc::anomaly(Level level, const std::string &message) {
   // TODO - repeated FATAL should exit immediately (rather than complete the instruction)
 }
 
-bool Proc::jump_time_to_event(uint64_t &half_cycles) {
+bool Proc::jump_time_to_event(uint64_t &_half_cycles) {
 
   /*
    * If there are any events in the queue, then jump time
    * forwards.
    */
-  bool r = event_queue.next_event_time(half_cycles);
+  bool r = event_queue.next_event_time(_half_cycles);
 
   if (r) {
     // call devices to actually change the state
     // of the devices
-    event_queue.call_devices(half_cycles);
+    event_queue.call_devices(_half_cycles);
   }
 
   return r;
@@ -340,8 +340,8 @@ void Proc::event(IoDevice dev, int reason) {
   return ioDispatch.event(static_cast<IoDispatch::Device>(dev), reason);
 }
 
-void Proc::dmc(unsigned dmc_dev, int16_t &data, bool erl) {
-  return ioDispatch.dmc(dmc_dev, data, erl);
+void Proc::dmc(unsigned _dmc_dev, int16_t &data, bool erl) {
+  return ioDispatch.dmc(_dmc_dev, data, erl);
 }
 
 /*
@@ -563,8 +563,8 @@ bool Proc::dump_coemem(const std::string &filename, unsigned exec_addr) {
   std::ostream &os((ofs.is_open()) ? ofs : std::cout);
 
   last_addr = 0;
-  for (i=CORE_SIZE-1; i>=0; i--) {
-    if (modified[i]) {
+  for (i=CORE_SIZE; i>0; ) {
+    if (modified[--i]) {
       last_addr = i;
       break;
     }

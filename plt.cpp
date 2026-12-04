@@ -54,8 +54,8 @@ bool PLT::is_limit() {
 }
 
 
-PLT::PLT(IoToPIntf &p)
-  : IoDev(p),
+PLT::PLT(IoToPIntf &_p)
+  : IoDev(_p),
     fp(NULL),
     ascii_file(false),
     phase(LIMIT),
@@ -256,9 +256,9 @@ IoStatus PLT::sks(uint16_t instr)
   return status(r);
 }
 
-void PLT::smk(uint16_t new_mask)
+void PLT::smk(uint16_t _mask)
 {
-  mask = new_mask & SMK_MASK;
+  mask = _mask & SMK_MASK;
   
   if (not_busy && mask)
     p.set_interrupt(mask);
@@ -288,9 +288,9 @@ void PLT::event(int reason)
   }
 }
 
-void PLT::set_filename(const std::string &filename, unsigned subdevice) {
+void PLT::set_filename(const std::string &_filename, unsigned subdevice) {
   master_clear();
-  this->filename = filename;
+  filename = _filename;
 }
 
 

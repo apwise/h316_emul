@@ -81,10 +81,10 @@ const std::vector<Monitor::CmdTab> Monitor::commands {
   {"warranty",   CmdTab::ANY, 0, 0, "Statement of no warranty",                     &Monitor::warranty},
 };
 
-Monitor::Monitor(Proc &p, int argc, char **argv)
-  : p(p)
-  , argc(argc)
-  , argv(argv)
+Monitor::Monitor(Proc &_p, int _argc, char **_argv)
+  : p(_p)
+  , argc(_argc)
+  , argv(_argv)
   , stdTty(StdTty::getInstance())
   , first_time(true)
   , doing_commands(false)
@@ -138,11 +138,11 @@ void Monitor::get_line(std::string &buffer, const std::string prompt, std::ifstr
   }
 }
 
-void Monitor::do_commands(bool &run, std::ifstream &is)
+void Monitor::do_commands(bool &_run, std::ifstream &is)
 {
   std::string prompt(std::format("{}> ", PROMPT));
   
-  if (!run) {
+  if (!_run) {
     p.flush_events();
   }
   
@@ -175,10 +175,10 @@ void Monitor::do_commands(bool &run, std::ifstream &is)
     
     std::vector<std::string> words;
     break_command(words, buffer);
-    bool ok = do_command(run, words);
+    bool ok = do_command(_run, words);
     if ((is.is_open()) && (!ok)) {
       doing_commands = false;
-      run = false;
+      _run = false;
     }
   }
 
@@ -235,7 +235,7 @@ void Monitor::break_command(std::vector<std::string> &words, const std::string &
   }
 }
 
-bool Monitor::do_command(bool &run, std::vector<std::string> words) {
+bool Monitor::do_command(bool &_run, std::vector<std::string> words) {
 
   bool ok = true;
   
@@ -249,16 +249,16 @@ bool Monitor::do_command(bool &run, std::vector<std::string> words) {
     words.erase(words.begin());
     unsigned num_args = words.size();
     
-    if (run && ((cte.when == CmdTab::HLT) ||
+    if (_run && ((cte.when == CmdTab::HLT) ||
                 ((cte.when == CmdTab::RNA) && (num_args > 0)))) {
       std::cerr << std::format("! {} can only be used when halted\n", cte.name);
       ok = false;
     } else  {
       if ((num_args >= cte.min_args) && (num_args <= cte.max_args)) {
         
-        this->run = run;
+        run = _run;
         ok = (this->*cte.cmd)(words); // Call the command's function
-        run = this->run;
+        _run = run;
 
       } else {
         std::cerr << std::format("Expected {:d} to {:d} arguments\n", cte.min_args, cte.max_args);

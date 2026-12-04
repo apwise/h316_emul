@@ -31,13 +31,13 @@ TTY_file::~TTY_file()
   close();
 }
 
-void TTY_file::open(const char *filename, TTY_file_mode mode)
+void TTY_file::open(const char *filename, TTY_file_mode _mode)
 {
   const char *m;
 
   close();
 
-  switch(mode) {
+  switch(_mode) {
   case READ_BINARY:  m = "rb"; break;
   case READ_ASCII:   m = "r";  break;
   case WRITE_BINARY: m = "wb"; break;
@@ -45,7 +45,7 @@ void TTY_file::open(const char *filename, TTY_file_mode mode)
   default: return; // is_open() will be false;
   }
 
-  this->mode = mode;
+  mode = _mode;
 
   fp = std::fopen(filename, m);
 

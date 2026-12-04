@@ -35,13 +35,13 @@ namespace h16 {
       ROLLOVER,
       NUM
     };
-    RTC(IoToPIntf &p);
+    RTC(IoToPIntf &_p);
   
     IoStatus ina(uint16_t instr, int16_t &data);
     IoStatus sks(uint16_t instr);
     IoStatus ota(uint16_t instr, int16_t data);
     void ocp(uint16_t instr);
-    void smk(uint16_t mask);
+    void smk(uint16_t _mask);
 
     void event(int reason);
     void set_filename(const std::string &filename, unsigned subdevice);

@@ -161,8 +161,8 @@ void CPU::master_clear() {
   p = 0;
   sc = 0x3f;
   j = 0;
-  for (auto &p: prt) {
-    p = false;
+  for (auto &_p: prt) {
+    _p = false;
   }
 
   c = false;
@@ -606,11 +606,11 @@ void CPU::set_break(unsigned n, bool v) {
   if (n == 0) {
     rtclk = v;
   } else if (n <= 16) {
-    uint16_t m = (1 << (n-1));
+    uint16_t msk = (1 << (n-1));
     if (v) {
-      dmc_req |= m;
+      dmc_req |= msk;
     } else {
-      dmc_req &= ~m;
+      dmc_req &= ~msk;
     }
   } else {
     std::cerr << "Unexpected set_break()" << std::endl;
@@ -2112,7 +2112,6 @@ void CPU::do_instr(bool &run_flag) {
     }
 
     if (dmc_cyc) {
-      bool dmc_erl;
       uint16_t tmp_addr;
 
       // DMC cycle 1
@@ -2221,7 +2220,7 @@ void CPU::do_instr(bool &run_flag) {
     pi = pi_pending = false; // disable interrupts
     ea = ea_allowed; // force extended addressing
     melov = melov_pending = false; // Drop MLO violation
-  } if (melov) {
+  } else if (melov) {
     break_flag = true;
     break_intr = true;
     break_addr = 062;

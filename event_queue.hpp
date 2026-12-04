@@ -30,7 +30,7 @@ class PToIoIntf;
 class EventQueue
 {
 public:
-  EventQueue(IoToPIntf &p);
+  EventQueue(IoToPIntf &_p);
 
   void queue(uint64_t event_time, PToIoIntf &device, int reason = 0);
   bool call_devices(uint64_t event_time);
