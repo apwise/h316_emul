@@ -1,0 +1,74 @@
+{
+    // Build tasks for the autotools build.
+    //
+    // First run "Configure" (Terminal > Run Task...), which regenerates
+    // the autotools files and configures into ./build.  After that,
+    // "Build" (Ctrl+Shift+B) runs make there.  "Install" installs into
+    // ./install, which is where "Run VT tests" expects it.
+    "version": "2.0.0",
+    "inputs": [
+        {
+            "id": "configureOptions",
+            "type": "promptString",
+            "description": "configure options (e.g. --disable-gui --enable-verif --enable-spi)",
+            "default": "--enable-verif"
+        }
+    ],
+    "tasks": [
+        {
+            "label": "Configure",
+            "type": "shell",
+            "command": "autoreconf -i && mkdir -p build && cd build && ../configure --prefix=\"${workspaceFolder}/install\" ${input:configureOptions}",
+            "options": {
+                "cwd": "${workspaceFolder}"
+            },
+            "problemMatcher": []
+        },
+        {
+            "label": "Build",
+            "type": "shell",
+            "command": "test -f Makefile || { echo 'Not configured: run the \"Configure\" task first'; exit 1; }; make -j$(nproc)",
+            "options": {
+                "cwd": "${workspaceFolder}/build"
+            },
+            "problemMatcher": {
+                "base": "$gcc",
+                "fileLocation": ["autoDetect", "${workspaceFolder}/build"]
+            },
+            "group": {
+                "kind": "build",
+                "isDefault": true
+            }
+        },
+        {
+            "label": "Clean",
+            "type": "shell",
+            "command": "make clean",
+            "options": {
+                "cwd": "${workspaceFolder}/build"
+            },
+            "problemMatcher": []
+        },
+        {
+            "label": "Install",
+            "type": "shell",
+            "command": "make install",
+            "options": {
+                "cwd": "${workspaceFolder}/build"
+            },
+            "dependsOn": "Build",
+            "problemMatcher": []
+        },
+        {
+            "label": "Run VT tests",
+            "type": "shell",
+            "command": "./VT.sh",
+            "options": {
+                "cwd": "${workspaceFolder}/tests/VT"
+            },
+            "dependsOn": "Install",
+            "problemMatcher": [],
+            "group": "test"
+        }
+    ]
+}

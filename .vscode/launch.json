@@ -1,0 +1,48 @@
+{
+    // Debug configurations for h16, built in ./build by the "Build" task
+    // (see tasks.json; run "Configure" once first).
+    "version": "0.2.0",
+    "configurations": [
+        {
+            "name": "h16 (GUI)",
+            "type": "cppdbg",
+            "request": "launch",
+            "program": "${workspaceFolder}/build/h16",
+            "args": [],
+            "stopAtEntry": false,
+            "cwd": "${workspaceFolder}/build",
+            // Stop GTK in a snap/flatpak VS Code loading its own modules
+            "environment": [{"name": "GTK_PATH", "value": ""}],
+            "externalConsole": false,
+            "MIMode": "gdb",
+            "setupCommands": [
+                {
+                    "description": "Enable pretty-printing for gdb",
+                    "text": "-enable-pretty-printing",
+                    "ignoreFailures": true
+                }
+            ],
+            "preLaunchTask": "Build"
+        },
+        {
+            "name": "h16 (text mode)",
+            "type": "cppdbg",
+            "request": "launch",
+            "program": "${workspaceFolder}/build/h16",
+            "args": ["-t"],
+            "stopAtEntry": false,
+            "cwd": "${workspaceFolder}/build",
+            "environment": [],
+            "externalConsole": false,
+            "MIMode": "gdb",
+            "setupCommands": [
+                {
+                    "description": "Enable pretty-printing for gdb",
+                    "text": "-enable-pretty-printing",
+                    "ignoreFailures": true
+                }
+            ],
+            "preLaunchTask": "Build"
+        }
+    ]
+}
