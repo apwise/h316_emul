@@ -324,12 +324,15 @@ int32_t CPU::multiply(int16_t &ra, int16_t &rb, int16_t rm, int16_t &sc) {
   int g, h;
   int d = 0;
   int e = 0;
-  int32_t p, q;
+  int32_t p;
 
   if (m & 0x8000) m |= ((~0u) << 16);
   if (a & 0x8000) a |= ((~0u) << 16);
 
-  q = a * m;
+#ifndef NDEBUG
+  // Expected result, only used to check the algorithm (see assert below)
+  const int32_t q = a * m;
+#endif
 
   b = a;
   b17 = 0;

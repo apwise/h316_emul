@@ -30,6 +30,23 @@ like this (depending on install locations):
 
 ./configure CFLAGS="-I /usr/include/digilent/adept" LDFLAGS=-L/usr/lib/digilent/adept
 
+h16 may also be built with CMake instead of autotools. The options
+above are CMake options (ENABLE_GUI defaults to ON, ENABLE_VERIF and
+ENABLE_SPI to OFF), and adept support is enabled automatically if it
+is found:
+
+cmake -S . -B build-cmake -DCMAKE_INSTALL_PREFIX=<dir> -DENABLE_VERIF=ON
+cmake --build build-cmake
+cmake --install build-cmake
+
+Compiler warnings are not errors by default. To make them errors (as
+the CI builds do), configure with -DH16_WERROR=ON for CMake, or set
+WERROR_FLAGS=-Werror for autotools, either when configuring or when
+running make:
+
+./configure WERROR_FLAGS=-Werror
+make WERROR_FLAGS=-Werror
+
 'help' may be typed at the "MON>" prompt:
 
 MON> help

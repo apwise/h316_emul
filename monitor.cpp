@@ -487,7 +487,7 @@ bool Monitor::reg(const std::vector<std::string> &args, REG r) {
   bool ok = true;
   std::string regname(reg_name(r));
 
-  unsigned short val;
+  unsigned short val = 0;
 
   if (args.size() > 0) {
     val = parse_number(args.front(), ok);

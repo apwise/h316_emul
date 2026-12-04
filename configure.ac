@@ -19,6 +19,11 @@ AC_PROG_CXX
 AX_CXX_COMPILE_STDCXX([20],[noext],[mandatory])
 AX_COMPILER_FLAGS()
 
+# Warnings are not errors by default, so that a newer compiler with new
+# warnings does not break the build.  CI sets WERROR_FLAGS=-Werror (at
+# configure or make time) so that new warnings are caught there.
+AC_ARG_VAR([WERROR_FLAGS], [Extra compiler flags to make warnings fatal, e.g. -Werror])
+
 AC_ARG_ENABLE([gui],
               AS_HELP_STRING([--disable-gui],[Compile a text-only version with no GUI]),
               [], [enable_gui=yes])

@@ -36,3 +36,5 @@ h16-tape
 h16-ttytoasc
 results/
 stamp-h1
+build-cmake/
+install-cmake/
