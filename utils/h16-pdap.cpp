@@ -227,12 +227,12 @@ class Annotation
       A_GSYMBOL
     };
 
-  Annotation(enum A type, int first, int len);
+  Annotation(enum A _type, int _first, int _len);
   A get_type() const {return type;};
   int get_first() const {return first;};
   int get_len() const {return len;};
   Symbol *get_s() const {return s;};
-  void set_s(Symbol *s) {this->s = s;};
+  void set_s(Symbol *_s) {s = _s;};
   void shorten(int n){len-=n;};
 
  private:
@@ -247,7 +247,7 @@ class File;
 class Line
 {
  public:
-  Line(const std::string src_line, class File *file, int page);
+  Line(const std::string _src_line, class File *_file, int _page);
   void analyze();
   void analyze_src();
   void render(FILE *fp, bool html_per_page, bool first);
@@ -378,8 +378,8 @@ class Symbol
   bool get_multiply_defined() const {return multiply_defined;};
   int get_serial_number();
 
-  void set_page(int page){this->page = page;};
-  void set_defined(bool defined){this->defined = defined;};
+  void set_page(int _page){page = _page;};
+  void set_defined(bool _defined){defined = _defined;};
 
   void redefine(int new_page);
   void md_step();
@@ -408,10 +408,10 @@ static int n_files;
 static char left_quote[MAX_LEN_QUOTE+1];
 static char right_quote[MAX_LEN_QUOTE+1];
 
-Annotation::Annotation(enum A type, int first, int len)
-  : type(type),
-    first(first),
-    len(len),
+Annotation::Annotation(enum A _type, int _first, int _len)
+  : type(_type),
+    first(_first),
+    len(_len),
     s(0)
 {
   
@@ -463,11 +463,11 @@ static bool number(const std::string str,
   return r;
 }
 
-Line::Line(const std::string src_line, File *file, int page)
-  : src_line(src_line),
+Line::Line(const std::string _src_line, File *_file, int _page)
+  : src_line(_src_line),
     src_line_num(-1),
-    file(file),
-    page(page),
+    file(_file),
+    page(_page),
     indirect(false),
     indexed(false),
     instr(0)
@@ -812,7 +812,7 @@ void Line::analyze_src()
    */
   int i = ARG;
   int j = i+1;
-  SF_TYPE type = SF_NORMAL;
+  SF_TYPE sf_type = SF_NORMAL;
   bool symbol, literal, asterisk;
   int num;
   bool comma = false;
@@ -823,14 +823,14 @@ void Line::analyze_src()
     // Should perhaps generalize to all directives (and opcodes?) that take no arguments
 
   if (opcode == "OCT") {
-    type = SF_OCT;
+    sf_type = SF_OCT;
   } else if ((opcode == "DEC")||(opcode == "DBP")) {
-    type = SF_DEC;
+    sf_type = SF_DEC;
   } else if (opcode == "HEX") {
-    type = SF_HEX;
+    sf_type = SF_HEX;
   }
   
-  j = find_sub_field(i, type, symbol, literal, num, asterisk);
+  j = find_sub_field(i, sf_type, symbol, literal, num, asterisk);
 
   while (j>i)
     {
@@ -872,17 +872,17 @@ void Line::analyze_src()
             indexed = true;
         }
 
-      type = SF_NORMAL;
+      sf_type = SF_NORMAL;
       if (opcode == "BCI") {
         if (!symbol) {
-          type = SF_BCI;
+          sf_type = SF_BCI;
         }
       } else if (opcode == "OCT") {
-        type = SF_OCT;
+        sf_type = SF_OCT;
       } else if ((opcode == "DEC") || (opcode == "DBP")) {
-        type = SF_DEC;
+        sf_type = SF_DEC;
       } else if (opcode == "HEX") {
-        type = SF_HEX;
+        sf_type = SF_HEX;
       }
 
       if ((j < ((int)src_line.size())) && (src_line[j] != ' '))
@@ -896,7 +896,7 @@ void Line::analyze_src()
             i = j;
           }
           //printf("separator = <%c>\n", src_line[j]);
-          j = find_sub_field(i, type, symbol, literal, num, asterisk);
+          j = find_sub_field(i, sf_type, symbol, literal, num, asterisk);
         }
       else
         i = j;
@@ -1180,7 +1180,7 @@ static void assemble_number(bool minus, int integer_part, int fraction_digits,
 {
 }
 
-int Line::find_sub_field(int first, SF_TYPE type,
+int Line::find_sub_field(int first, SF_TYPE sf_type,
                          bool &symbol, bool &literal, int &num, bool &asterisk)
 {
   int len = src_line.size();
@@ -1232,7 +1232,7 @@ int Line::find_sub_field(int first, SF_TYPE type,
     return len;
   }
   
-  if (type == SF_BCI)
+  if (sf_type == SF_BCI)
     {
       i = first + 2*num;
 
@@ -1247,12 +1247,12 @@ int Line::find_sub_field(int first, SF_TYPE type,
   i = first;
   c = src_line[i];
 
-  if ((type == SF_OCT) && (c >= '0') && (c <= '7')) {
+  if ((sf_type == SF_OCT) && (c >= '0') && (c <= '7')) {
     state = ST_APOSTROPHE;
-  } else if ((type == SF_HEX) &&
+  } else if ((sf_type == SF_HEX) &&
              (((c >= '0') && (c <= '9')) || ((c >= 'A') && (c <= 'F')))) {
     state = ST_DOLLAR;
-  } else if ((type == SF_DEC) &&
+  } else if ((sf_type == SF_DEC) &&
              (((c >= '0') && (c <= '9')) || (c == '.'))) {
     state = ST_DECIMAL;
   }
@@ -1274,9 +1274,9 @@ int Line::find_sub_field(int first, SF_TYPE type,
         /* Fall-through */
       case '+':
         sign = true;
-        if (type == SF_OCT) {
+        if (sf_type == SF_OCT) {
           state = ST_OCTAL;
-        } if (type == SF_HEX) {
+        } else if (sf_type == SF_HEX) {
           state = ST_HEX;
         } else {
           state = ST_DECIMAL;
@@ -1289,7 +1289,7 @@ int Line::find_sub_field(int first, SF_TYPE type,
       case ' ': done = true; break;
       case '0': case '1': case '2': case '3':
       case '4': case '5': case '6': case '7':
-        if (type == SF_OCT) {
+        if (sf_type == SF_OCT) {
           state = ST_OCTAL;
         } else {
           state = ST_DIGIT;
@@ -1298,7 +1298,7 @@ int Line::find_sub_field(int first, SF_TYPE type,
         num = c-'0';
         break;
       case '8': case '9':
-        if (type == SF_DEC) {
+        if (sf_type == SF_DEC) {
           state = ST_DECIMAL;
         } else {
           state = ST_DIGIT;
@@ -1308,7 +1308,7 @@ int Line::find_sub_field(int first, SF_TYPE type,
         break;
       case 'A': case 'B': case 'C': case 'D':
       case 'E': case 'F':
-        if (type == SF_HEX) {
+        if (sf_type == SF_HEX) {
           state = ST_HEX;
           num = 10 + c-'A';
         } else {
@@ -1553,11 +1553,11 @@ int Line::find_sub_field(int first, SF_TYPE type,
 
 std::map<std::string, Symbol *> File::global_symbol_table;
 
-File::File(const char *filename, bool is_toc)
-  : filename(filename),
+File::File(const char *_filename, bool _is_toc)
+  : filename(_filename),
     end_really_read(false),
     pages(0),
-    is_toc(is_toc),
+    is_toc(_is_toc),
     use_comment_as_title(false),
     end_read(false),
     use_supplied_title(false)
@@ -1568,11 +1568,11 @@ File::File(const char *filename, bool is_toc)
 
   if (!is_toc)
     {
-      fp = fopen(filename, "r");
+      fp = fopen(_filename, "r");
       
       if (!fp)
         {
-          std::cerr << "Could not open <" << filename << "> for reading" << std::endl;
+          std::cerr << "Could not open <" << _filename << "> for reading" << std::endl;
           exit(1);
         }
       
@@ -1591,24 +1591,24 @@ File::File(const char *filename, bool is_toc)
   render_state = RS_WAIT_HEAD;
 }
 
-std::string File::basename(std::string filename)
+std::string File::basename(std::string _filename)
 {
   int i;
   size_t j;
-  int len = filename.size();
+  int len = _filename.size();
 
   j = std::string::npos;
   i = len-1;
   while (i>=0)
     {
-      if (filename[i] == '.')
+      if (_filename[i] == '.')
         {
           j = i;
           break;
         }
       i--;
     }
-  return filename.substr(0, j);
+  return _filename.substr(0, j);
 }
 
 std::string File::get_html_name(int page)
@@ -1722,11 +1722,11 @@ std::string File::find_file_name(bool previous, bool html_per_page, int page, st
     return f->get_html_name(0);
 }
 
-void File::link_button(FILE *fp, std::string filename, const char *str, const std::string &title_str)
+void File::link_button(FILE *fp, std::string _filename, const char *str, const std::string &title_str)
 {
-  if (filename.size()>0)
+  if (_filename.size()>0)
     fprintf(fp, "%s <a href=\"%s\" title=\"%s\">%s</a> %s\n",
-            BUTTON_START, filename.c_str(), title_str.c_str(), str, BUTTON_STOP);
+            BUTTON_START, _filename.c_str(), title_str.c_str(), str, BUTTON_STOP);
   else
     fprintf(fp, "%s %s %s\n", BUTTON_START, str, BUTTON_STOP);
 }
@@ -2145,20 +2145,20 @@ void File::set_use_comment_as_title(bool tc)
   use_comment_as_title = tc;
 }
 
-void File::supply_title(std::string title)
+void File::supply_title(std::string _title)
 {
   use_supplied_title = true;
-  supplied_title = title;
+  supplied_title = _title;
 }
 
 int Symbol::next_serial_number = 0;
 
-Symbol::Symbol(std::string name, int page, File *file, bool ext, bool defined)
-  : name(name),
-    page(page),
-    file(file),
-    ext(ext),
-    defined(defined),
+Symbol::Symbol(std::string _name, int _page, File *_file, bool _ext, bool _defined)
+  : name(_name),
+    page(_page),
+    file(_file),
+    ext(_ext),
+    defined(_defined),
     multiply_defined(false),
     md_iterating(false)
 {

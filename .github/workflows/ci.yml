@@ -29,7 +29,7 @@ jobs:
         mkdir -p build-enable-verif install-enable-verif
         cd build-enable-verif
         ../configure --prefix=${GITHUB_WORKSPACE}/install-enable-verif --enable-verif --disable-gui --disable-spi
-        make
+        make CFLAGS="-g -O2 -Wall -Wshadow -Werror" CXXFLAGS="-g -O2 -Wall -Wshadow -Werror"
         make install
     - name: packages2
       run: sudo apt-get install -y libgtk-3-dev
@@ -38,7 +38,7 @@ jobs:
         mkdir -p build-enable-gui install-enable-gui
         cd build-enable-gui
         ../configure --prefix=${GITHUB_WORKSPACE}/install-enable-gui --enable-gui --disable-verif --disable-spi
-        make
+        make CFLAGS="-g -O2 -Wall -Wshadow -Werror" CXXFLAGS="-g -O2 -Wall -Wshadow -Werror"
         make install
     - name: VT
       run: |

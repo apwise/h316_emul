@@ -54,7 +54,7 @@ namespace h16 {
     void ocp(uint16_t instr);
     IoStatus sks(uint16_t instr);
     IoStatus ota(uint16_t instr, int16_t data);
-    void smk(uint16_t mask);
+    void smk(uint16_t msk);
 
     void event(int reason);
     void set_filename(const std::string &filename, unsigned subdevice);

@@ -48,9 +48,9 @@ namespace h16 {
     virtual void ocp(uint16_t instr);
     virtual void smk(uint16_t mask);
     virtual void event(IoDevice dev, int reason);
-    virtual bool jump_time_to_event(uint64_t &half_cycles);
+    virtual bool jump_time_to_event(uint64_t &_half_cycles);
     virtual void io_polling(uint16_t instr);
-    virtual void dmc(unsigned dmc_dev, // 0 to 15
+    virtual void dmc(unsigned _dmc_dev, // 0 to 15
                      int16_t &data, bool erl);
   
     /*

@@ -29,8 +29,8 @@ const char *Mfm::name() const {
   return "MFM";
 }
 
-Mfm::Mfm(IoToPIntf &p)
-  : IoDev(p) {
+Mfm::Mfm(IoToPIntf &_p)
+  : IoDev(_p) {
 }
 
 void Mfm::smk(uint16_t mask) {

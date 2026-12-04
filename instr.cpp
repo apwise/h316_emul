@@ -33,16 +33,16 @@ class CPU;
 
 using namespace h16;
 
-InstrTable::Instr::Instr(const std::string &mnemonic,
-                         INSTR_TYPE type,
-                         uint16_t opcode,
-                         const std::string &description,
-                         ExecFunc_pt exec)
-  : mnemonic(mnemonic),
-    type(type),
-    opcode(opcode),
-    description(description),
-    exec(exec) {
+InstrTable::Instr::Instr(const std::string &_mnemonic,
+                         INSTR_TYPE _type,
+                         uint16_t _opcode,
+                         const std::string &_description,
+                         ExecFunc_pt _exec)
+  : mnemonic(_mnemonic),
+    type(_type),
+    opcode(_opcode),
+    description(_description),
+    exec(_exec) {
 }
 
 const std::string InstrTable::Instr::disassemble(uint16_t addr,

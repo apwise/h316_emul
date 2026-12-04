@@ -65,11 +65,11 @@ namespace h16 {
       std::string description;
       ExecFunc_pt exec;
 
-      Instr(const std::string &mnemonic,
-            INSTR_TYPE type,
-            uint16_t opcode,
-            const std::string &description,
-            ExecFunc_pt exec);
+      Instr(const std::string &_mnemonic,
+            INSTR_TYPE _type,
+            uint16_t _opcode,
+            const std::string &_description,
+            ExecFunc_pt _exec);
     
       const std::string disassemble(uint16_t addr,
                                     uint16_t instr,

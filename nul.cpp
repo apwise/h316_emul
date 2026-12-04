@@ -23,8 +23,8 @@
 
 using namespace h16;
 
-NUL::NUL(IoToPIntf &p)
-  : IoDev(p) {
+NUL::NUL(IoToPIntf &_p)
+  : IoDev(_p) {
 }
 
 IoStatus NUL::ina(uint16_t instr, int16_t &data) {

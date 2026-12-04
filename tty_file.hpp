@@ -53,7 +53,7 @@ public:
   TTY_file();
   ~TTY_file();
 
-  void open(const char *filename, TTY_file_mode mode);
+  void open(const char *filename, TTY_file_mode _mode);
   void close();
   bool is_open() {return (fp);}
   

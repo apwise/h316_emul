@@ -37,8 +37,8 @@ public:
 protected:
   IoToPIntf &p;
 
-  IoDev(IoToPIntf &p)
-    : p(p) {
+  IoDev(IoToPIntf &_p)
+    : p(_p) {
   }
   virtual ~IoDev() {
   }

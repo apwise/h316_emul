@@ -72,10 +72,10 @@ void CpuRtl::smk(uint16_t mask) {
 void CpuRtl::event(IoDevice dev, int reason) {
 }
 
-void CpuRtl::dmc(unsigned dmc_dev, int16_t &data, bool erl) {
+void CpuRtl::dmc(unsigned _dmc_dev, int16_t &data, bool erl) {
 }
 
-bool CpuRtl::jump_time_to_event(uint64_t &half_cycles) {
+bool CpuRtl::jump_time_to_event(uint64_t &_half_cycles) {
   return false;
 }
 

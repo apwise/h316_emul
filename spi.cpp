@@ -61,21 +61,21 @@ namespace h16 {
 
 using namespace h16;
 
-SPI::SPI(IoToPIntf &p, SpiDev *devices[CHIP_SELECTS],
+SPI::SPI(IoToPIntf &_p, SpiDev *devices[CHIP_SELECTS],
          unsigned int smk_bit,
-         unsigned int pwr_dly,
-         unsigned int dmc_chn,
-         unsigned int boot_cmnd,
-         unsigned int boot_ctrl,
-         unsigned int boot_addr
+         unsigned int _pwr_dly,
+         unsigned int _dmc_chn,
+         unsigned int _boot_cmnd,
+         unsigned int _boot_ctrl,
+         unsigned int _boot_addr
          )
-  : IoDev(p)
+  : IoDev(_p)
   , smk_mask(1 << (16-smk_bit))
-  , pwr_dly(pwr_dly)
-  , dmc_chn(dmc_chn)
-  , boot_cmnd(boot_cmnd)
-  , boot_ctrl(boot_ctrl)
-  , boot_addr(boot_addr)
+  , pwr_dly(_pwr_dly)
+  , dmc_chn(_dmc_chn)
+  , boot_cmnd(_boot_cmnd)
+  , boot_ctrl(_boot_ctrl)
+  , boot_addr(_boot_addr)
   , inner(devices)
 {
   master_clear();
@@ -357,7 +357,7 @@ void SPI::service_read_data()
       data_l   = true;
     }
     if (data_l && (data_h || (!mode_16)) && mode_dmc && (!dmc_pending)) {
-      p.set_break(dmc_chn + 1);
+      p.set_break(dmc_chn + 1, true);
       dmc_pending = true;
     }
   }
@@ -686,7 +686,7 @@ void SPI::state_machine(bool strt_cmnd)
           } else {
             stepping = false;
             if (mode_dmc && (!dmc_pending)) {
-              p.set_break(dmc_chn + 1);
+              p.set_break(dmc_chn + 1, true);
               dmc_pending = true;
             }
           }

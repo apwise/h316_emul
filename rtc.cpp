@@ -35,11 +35,9 @@
 
 using namespace h16;
 
-RTC::RTC(IoToPIntf &p)
-  : IoDev(p)
+RTC::RTC(IoToPIntf &_p)
+  : IoDev(_p)
 {
-  this->p = p;
-
   master_clear();
 }
 
@@ -85,12 +83,12 @@ IoStatus RTC::sks(uint16_t instr)
   return status(r);
 }
 
-void RTC::smk(uint16_t mask)
+void RTC::smk(uint16_t _mask)
 {
-  this->mask = mask & SMK_MASK;
+  mask = _mask & SMK_MASK;
 
-  if (interrupting && this->mask)
-    p.set_interrupt(this->mask);
+  if (interrupting && mask)
+    p.set_interrupt(mask);
   else
     p.clear_interrupt(SMK_MASK);
 }

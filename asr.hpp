@@ -35,10 +35,10 @@ namespace h16 {
   class ASR
   {
   public:
-    ASR(GetFilenameIntf &gfn);
+    ASR(GetFilenameIntf &_gfn);
     bool get_asrch(char &c, bool local_echo=true);
     void put_asrch(char c);
-    void set_filename(const std::string &filename, unsigned subdevice);
+    void set_filename(const std::string &_filename, unsigned subdevice);
     void ptp_on();
     void ptr_on();
 
@@ -52,7 +52,7 @@ namespace h16 {
     StdTty &stdTty;
 
     TTY_file tty_file[2];
-    char *filename[2];
+    std::string filename[2];
     bool pending_filename[2];
     bool running[2];
     bool ascii_file[2];

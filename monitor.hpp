@@ -33,7 +33,7 @@ namespace h16 {
 
   class Monitor {
   public:
-    Monitor(Proc &p, int argc, char **argv);
+    Monitor(Proc &_p, int _argc, char **_argv);
     void do_commands(bool &run, std::ifstream &is);
     
   private:
@@ -72,7 +72,7 @@ namespace h16 {
   
     void get_line(std::string &buffer, const std::string prompt, std::ifstream &is);
     void break_command(std::vector<std::string> &words, const std::string &buffer);
-    bool do_command(bool &run, std::vector<std::string> words);
+    bool do_command(bool &_run, std::vector<std::string> words);
     long parse_number(const std::string &s, bool &ok);
     unsigned long long parse_ull(const std::string &s, bool &ok);
     bool parse_bool(const std::string &s, bool &ok);

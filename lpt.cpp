@@ -35,8 +35,8 @@
 
 using namespace h16;
 
-LPT::LPT(IoToPIntf &p)
-  : IoDev(p) {
+LPT::LPT(IoToPIntf &_p)
+  : IoDev(_p) {
   fp = NULL;
   
   line[120] = '\0';
@@ -224,15 +224,11 @@ IoStatus LPT::sks(unsigned short instr) {
   return status(r);
 }
 
-void LPT::smk(unsigned short mask) {
-  bool ready = false;
-  
-  this->mask = mask & SMK_MASK;
-  
-  if (ready && this->mask)
-    p.set_interrupt(this->mask);
-  else
-    p.clear_interrupt(SMK_MASK);
+void LPT::smk(unsigned short _mask) {
+  mask = _mask & SMK_MASK;
+
+  /* The printer never reports ready, so it never interrupts */
+  p.clear_interrupt(SMK_MASK);
 }
 
 void LPT::event(int reason)
@@ -248,9 +244,9 @@ void LPT::event(int reason)
   }
 }
 
-void LPT::set_filename(const std::string &filename, unsigned subdevice) {
+void LPT::set_filename(const std::string &_filename, unsigned subdevice) {
   master_clear();
-  this->filename = filename;
+  filename = _filename;
 }
 
 DEFINE_UNEXPECTED_INA(LPT)

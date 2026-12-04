@@ -200,15 +200,15 @@ static void process_line(char i_buffer[], char o_buffer[])
           operands = true;
       } else {
         /* Is it a pseudo-op ? */
-        int k = 0;
-        while (pseudos[k].mnemonic) {
-          if (strcmp(pseudos[k].mnemonic, word)==0) {
+        int w = 0;
+        while (pseudos[w].mnemonic) {
+          if (strcmp(pseudos[w].mnemonic, word)==0) {
             is_instr = true;
-            operands = pseudos[k].operands;
-            is_mr    = pseudos[k].is_mr;
+            operands = pseudos[w].operands;
+            is_mr    = pseudos[w].is_mr;
             break;
           }
-          k++;
+          w++;
         }
       }
       
@@ -222,9 +222,9 @@ static void process_line(char i_buffer[], char o_buffer[])
         }
         
         o_buffer[ob++] = tab_char;
-        int k=0;
-        while (word[k])
-          o_buffer[ob++] = word[k++];
+        int w=0;
+        while (word[w])
+          o_buffer[ob++] = word[w++];
         break;
       } else {
         /* Word isn't an instruction - 
@@ -232,9 +232,9 @@ static void process_line(char i_buffer[], char o_buffer[])
          * if second time - confused put space separator before */
         if (instr_count==1)
           o_buffer[ob++] = ' ';
-        int k=0;
-        while (word[k])
-          o_buffer[ob++] = word[k++];
+        int w=0;
+        while (word[w])
+          o_buffer[ob++] = word[w++];
       }
     }
     

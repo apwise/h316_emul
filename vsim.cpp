@@ -23,8 +23,8 @@
 
 using namespace h16;
 
-VSIM::VSIM(IoToPIntf &p)
-  : IoDev(p)
+VSIM::VSIM(IoToPIntf &_p)
+  : IoDev(_p)
 {
 }
 

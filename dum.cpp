@@ -23,8 +23,8 @@
 
 using namespace h16;
 
-DUM::DUM(IoToPIntf &p)
-  : IoDev(p) {
+DUM::DUM(IoToPIntf &_p)
+  : IoDev(_p) {
 }
 
 DEFINE_UNEXPECTED_INA(DUM)

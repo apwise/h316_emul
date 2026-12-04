@@ -33,8 +33,8 @@
 
 using namespace h16;
 
-PTP::PTP(IoToPIntf &p)
-  : IoDev(p)
+PTP::PTP(IoToPIntf &_p)
+  : IoDev(_p)
 {
   master_clear();
 }
@@ -163,12 +163,12 @@ void PTP::ocp(uint16_t instr)
   }
 }
 
-void PTP::smk(uint16_t mask)
+void PTP::smk(uint16_t _mask)
 {
-  this->mask = mask & SMK_MASK;
+  mask = _mask & SMK_MASK;
   
-  if (ready && this->mask)
-    p.set_interrupt(this->mask);
+  if (ready && mask)
+    p.set_interrupt(mask);
   else
     p.clear_interrupt(SMK_MASK);
 }
@@ -192,9 +192,9 @@ void PTP::event(int reason)
   }
 }
 
-void PTP::set_filename(const std::string &filename, unsigned subdevice) {
+void PTP::set_filename(const std::string &_filename, unsigned subdevice) {
   master_clear();
-  this->filename = filename;
+  this->filename = _filename;
 }
 
 DEFINE_UNEXPECTED_DMC(PTP)

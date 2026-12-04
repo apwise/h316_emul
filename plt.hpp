@@ -29,16 +29,16 @@ namespace h16 {
   class PLT : public PToIoIntf, public IoDev
   {
   public:
-    PLT(IoToPIntf &p);
+    PLT(IoToPIntf &_p);
 
     IoStatus ina(uint16_t instr, int16_t &data);
     IoStatus sks(uint16_t instr);
     IoStatus ota(uint16_t instr, int16_t data);
     void ocp(uint16_t instr);
-    void smk(uint16_t mask);
+    void smk(uint16_t _mask);
 
     void event(int reason);
-    void set_filename(const std::string &filename, unsigned subdevice); 
+    void set_filename(const std::string &_filename, unsigned subdevice); 
 
     void dmc(unsigned dmc_dev, int16_t &data, bool erl);
 

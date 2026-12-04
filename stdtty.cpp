@@ -48,7 +48,7 @@
 #define C_XOFF 023
 #define C_ESC 033
 #define C_SPACE 040
-#define C_RUBOUT 0377
+#define C_RUBOUT 0177
 
 #define PERROR_EXIT 2
 #define EOF_EXIT   2
@@ -193,9 +193,9 @@ StdTty::~StdTty() {
   }
 }
 
-void StdTty::register_callback(void *callback_arg, callback_t *callback) {
-  this->callback_arg = callback_arg;
-  this->callback = callback;
+void StdTty::register_callback(void *_callback_arg, callback_t *_callback) {
+  callback_arg = _callback_arg;
+  callback = _callback;
 }
 
 void StdTty::set_canonical(bool c)

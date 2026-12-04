@@ -50,8 +50,8 @@
 
 using namespace h16;
 
-IoDispatch::IoDispatch(IoToPIntf &p)
-  : IoDev(p) {
+IoDispatch::IoDispatch(IoToPIntf &_p)
+  : IoDev(_p) {
   io_table.clear();
 
   DUM *dum = new DUM(p);
@@ -156,11 +156,11 @@ void IoDispatch::set_filename(Device dev, const std::string &filename, int subde
 
 bool IoDispatch::tty_special(char k) {
   bool r = false;
-  PToIoIntf *p = io_table[static_cast<unsigned>(Device::ASR)];
-  if (p) {
-    AsrIntf *q = dynamic_cast<AsrIntf *>(p);
-    if (q) {
-      r = q->special(k);
+  PToIoIntf *p_asr = io_table[static_cast<unsigned>(Device::ASR)];
+  if (p_asr) {
+    AsrIntf *p_intf = dynamic_cast<AsrIntf *>(p_asr);
+    if (p_intf) {
+      r = p_intf->special(k);
     }
   }
   return r;
