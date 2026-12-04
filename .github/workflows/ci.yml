@@ -28,8 +28,8 @@ jobs:
       run: |
         mkdir -p build-enable-verif install-enable-verif
         cd build-enable-verif
-        ../configure --prefix=${GITHUB_WORKSPACE}/install-enable-verif --enable-verif --disable-gui --disable-spi
-        make CFLAGS="-g -O2 -Wall -Wshadow -Werror" CXXFLAGS="-g -O2 -Wall -Wshadow -Werror"
+        ../configure --prefix=${GITHUB_WORKSPACE}/install-enable-verif --enable-verif --disable-gui --disable-spi WERROR_FLAGS=-Werror
+        make
         make install
     - name: packages2
       run: sudo apt-get install -y libgtk-3-dev
@@ -37,9 +37,14 @@ jobs:
       run: |
         mkdir -p build-enable-gui install-enable-gui
         cd build-enable-gui
-        ../configure --prefix=${GITHUB_WORKSPACE}/install-enable-gui --enable-gui --disable-verif --disable-spi
-        make CFLAGS="-g -O2 -Wall -Wshadow -Werror" CXXFLAGS="-g -O2 -Wall -Wshadow -Werror"
+        ../configure --prefix=${GITHUB_WORKSPACE}/install-enable-gui --enable-gui --disable-verif --disable-spi WERROR_FLAGS=-Werror
+        make
         make install
+    - name: cmake
+      run: |
+        cmake -S . -B build-cmake -DCMAKE_INSTALL_PREFIX=${GITHUB_WORKSPACE}/install-cmake -DENABLE_GUI=ON -DENABLE_VERIF=ON -DENABLE_SPI=ON -DH16_WERROR=ON
+        cmake --build build-cmake -j
+        cmake --install build-cmake
     - name: VT
       run: |
         cd tests/VT
