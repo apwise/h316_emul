@@ -1,0 +1,33 @@
+{
+    // IntelliSense settings.  config.h and version.h are generated in
+    // ./build by the "Configure" and "Build" tasks.  The GTK include
+    // paths are those of a Debian/Ubuntu libgtk-3-dev installation
+    // (see "pkg-config --cflags gtk+-3.0").
+    "configurations": [
+        {
+            "name": "Linux",
+            "compilerPath": "/usr/bin/g++",
+            "cStandard": "gnu17",
+            "cppStandard": "c++20",
+            "intelliSenseMode": "linux-gcc-x64",
+            "includePath": [
+                "${workspaceFolder}/build",
+                "${workspaceFolder}",
+                "${workspaceFolder}/gtk",
+                "/usr/include/gtk-3.0",
+                "/usr/include/pango-1.0",
+                "/usr/include/cairo",
+                "/usr/include/gdk-pixbuf-2.0",
+                "/usr/include/atk-1.0",
+                "/usr/include/harfbuzz",
+                "/usr/include/freetype2",
+                "/usr/include/glib-2.0",
+                "/usr/lib/x86_64-linux-gnu/glib-2.0/include"
+            ],
+            "defines": [
+                "HAVE_CONFIG_H"
+            ]
+        }
+    ],
+    "version": 4
+}
