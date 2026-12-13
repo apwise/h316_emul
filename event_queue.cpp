@@ -70,7 +70,19 @@ bool EventQueue::call_devices(uint64_t event_time)
 
 void EventQueue::flush_events(uint64_t &event_time)
 {
-  while (!event_queue.empty()) {
+  if (event_queue.empty()) {
+    return;
+  }
+
+  // Only flush up to the latest event queued when the flush started.
+  // A device that re-queues itself indefinitely (the real-time clock
+  // does, while it is running) would otherwise never let the queue
+  // empty.  Events queued beyond this point stay queued until the
+  // processor runs again.
+  const uint64_t last_event_time = event_queue.rbegin()->first;
+
+  while ((!event_queue.empty()) &&
+         (event_queue.begin()->first <= last_event_time)) {
     event_time = event_queue.begin()->first;
     (void) call_devices(event_time);
   }

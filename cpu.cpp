@@ -1342,7 +1342,7 @@ void CPU::do_IRS(uint16_t instr) {
       melov = true; // Occurs immediately
     }
   }
-  if ((d == 0) && break_flag && (break_addr = 061)) {
+  if ((d == 0) && break_flag && (break_addr == 061)) {
     event(IoDevice::RTC,
           static_cast<unsigned>(RTC::Event::ROLLOVER));
   }

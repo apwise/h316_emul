@@ -56,6 +56,7 @@ namespace h16 {
 
     uint16_t mask;
     bool running;
+    bool tick_queued; // a TICK event is in the event queue
     bool interrupting;
   };
 }

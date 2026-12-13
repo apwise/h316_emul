@@ -45,6 +45,8 @@ void RTC::master_clear()
 {
   interrupting = false;
   mask = 0;
+  running = false;
+  tick_queued = false; // Master clear discards queued events
 };
 
 void RTC::ocp(uint16_t instr)
@@ -53,8 +55,13 @@ void RTC::ocp(uint16_t instr)
   case 0000: /* Reset interrupt request and start clock */
     interrupting = false;
     p.clear_interrupt(SMK_MASK);
-    if (!running)
-      p.queue((1000000 / RATE), *this, static_cast<int>(RTC::Event::TICK));
+    // If a TICK is still queued (the clock is running, or was stopped
+    // less than a period ago) keep its rhythm rather than starting a
+    // second chain of TICKs.
+    if (!tick_queued) {
+      p.queue((1000000 / RATE), *this, iEvent(TICK));
+      tick_queued = true;
+    }
     running = true;
     break;
     
@@ -103,8 +110,10 @@ void RTC::event(int reason)
     break;
     
   case Event::TICK:
+    tick_queued = false;
     if (running) {
       p.queue((1000000 / RATE), *this, iEvent(TICK) );
+      tick_queued = true;
       /* Request a single execution cycle on CPU */
       p.set_break(0, true);
     }
