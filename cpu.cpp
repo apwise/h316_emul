@@ -630,7 +630,7 @@ void CPU::mem_access(bool p_not_pp1, bool store) {
   p = y;
 
   if (store)
-    write(y, m);
+    poke(y, m); // No lockout, no X update, can write the key-in loader
   else
     m = read(y);
 

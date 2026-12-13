@@ -90,12 +90,12 @@ namespace h16 {
     };
 
     /*
-     * Monitor access to memory, standing in for the front panel.
-     * Unlike read() and write() these leave the M and Y registers
-     * alone (M holds the next instruction while the processor is
-     * running). As from the front panel, a write is not subject to
-     * memory lockout, does not update the X register, and can
-     * overwrite the key-in loader.
+     * Front-panel access to memory (also used by the monitor, which
+     * stands in for the front panel). Unlike read() and write() these
+     * leave the M and Y registers alone (M holds the next instruction
+     * while the processor is running). As from the front panel, a
+     * write is not subject to memory lockout, does not update the X
+     * register, and can overwrite the key-in loader.
      */
     uint16_t peek(uint16_t addr) const {
       return core[addr & addr_mask];
