@@ -31,6 +31,7 @@
 #define SMK_MASK (1 << (16-16))
 
 #define RATE 60 /* Ticks per second */
+#define PERIOD (1000000 / RATE) /* Microseconds between ticks */
 #define iEvent(x) static_cast<int>(Event::x)
 
 using namespace h16;
@@ -49,18 +50,36 @@ void RTC::master_clear()
   tick_queued = false; // Master clear discards queued events
 };
 
+/*
+ * The clock source is free-running: ticks fall on multiples of
+ * PERIOD microseconds whether or not the clock is enabled, so the
+ * remainder of the current time gives the time to the next tick.
+ *
+ * Rounding between microseconds and half-cycles means a TICK can be
+ * handled up to 1us before its due time, so a time 1us before a tick
+ * counts as being at that tick (otherwise it would tick again 1us
+ * later).
+ */
+void RTC::queue_next_tick()
+{
+  const uint64_t now = p.get_microseconds() + 1;
+  p.queue(PERIOD - (now % PERIOD) + 1, *this, iEvent(TICK));
+  tick_queued = true;
+}
+
 void RTC::ocp(uint16_t instr)
 {
   switch(instr & 0700) {
   case 0000: /* Reset interrupt request and start clock */
     interrupting = false;
     p.clear_interrupt(SMK_MASK);
-    // If a TICK is still queued (the clock is running, or was stopped
-    // less than a period ago) keep its rhythm rather than starting a
-    // second chain of TICKs.
+    // The clock source (mains, or the H316's R/C oscillator) runs
+    // continuously; starting the clock only enables its ticks, so the
+    // first tick comes at the source's next tick, not a full period
+    // after this OCP. If a TICK is still queued (the clock is running,
+    // or was stopped less than a period ago) it is already that tick.
     if (!tick_queued) {
-      p.queue((1000000 / RATE), *this, iEvent(TICK));
-      tick_queued = true;
+      queue_next_tick();
     }
     running = true;
     break;
@@ -112,8 +131,7 @@ void RTC::event(int reason)
   case Event::TICK:
     tick_queued = false;
     if (running) {
-      p.queue((1000000 / RATE), *this, iEvent(TICK) );
-      tick_queued = true;
+      queue_next_tick();
       /* Request a single execution cycle on CPU */
       p.set_break(0, true);
     }

@@ -53,6 +53,7 @@ namespace h16 {
   private:
   
     void master_clear();
+    void queue_next_tick();
 
     uint16_t mask;
     bool running;
