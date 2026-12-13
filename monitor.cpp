@@ -57,7 +57,7 @@ const std::vector<Monitor::CmdTab> Monitor::commands {
   {"m",          CmdTab::ANY, 1, 2, "addr [data] : Get/Set memory",                 &Monitor::m},
   {"quit",       CmdTab::ANY, 0, 0, "Quit emulation",                               &Monitor::quit},
   {"continue",   CmdTab::ANY, 0, 0, "Continue",                                     &Monitor::cont},
-  {"stop",       CmdTab::ANY, 0, 0, "Stop",                                         &Monitor::cont},
+  {"stop",       CmdTab::ANY, 0, 0, "Stop",                                         &Monitor::stop},
   {"limit",      CmdTab::ANY, 1, 1, "half_cycles : Set limit on simulated time",    &Monitor::limit},
   {"sbi",        CmdTab::ANY, 1, 1, "half_cycles : Schedule startbutton interrupt", &Monitor::sbi},
   {"go",         CmdTab::HLT, 0, 1, "[addr] Start execution",                       &Monitor::go},
@@ -521,10 +521,10 @@ bool Monitor::m(const std::vector<std::string> &args) {
   if (args.size() > 1) {
     val = parse_number(args[1], ok);
     if (ok) {
-      p.write(addr, val);
+      p.poke(addr, val);
     }
   } else {
-    val = p.read(addr);
+    val = p.peek(addr);
     std::cout << std::format("0x{:0>4x} \'{:0>6o} : 0x{:0>4x} \'{:0>6o} {}\n",
                              addr, addr, val, val, binary16(val));
   }

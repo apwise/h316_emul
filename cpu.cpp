@@ -740,6 +740,13 @@ void CPU::write(uint16_t addr, int16_t data) {
   //  printf("Write %06o @ %06o\n", data & 0xffff, addr&0xffff );
 }
 
+void CPU::poke(uint16_t addr, uint16_t data) {
+  const uint16_t ma = addr & addr_mask;
+
+  core[ma] = data;
+  modified[ma] = 1;
+}
+
 int CPU::get_wrt_info(uint16_t addr[2], uint16_t data[2]) {
   int r = wrts;
   int i;
