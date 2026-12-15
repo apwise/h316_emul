@@ -2201,13 +2201,11 @@ void CPU::do_instr(bool &run_flag) {
   break_flag = false;
 
   /*
-   * Figure out what break, if any, to do.
+   * Figure out what break, if any, to do, in priority order
+   * (Table 2-4): DMC break, real-time clock break, memory lockout
+   * violation interrupt, standard interrupt.
    */
-  if (rtclk) {
-    break_flag = true;
-    break_intr = false;
-    break_addr = 061;
-  } else if (dmc_req != 0) {
+  if (dmc_req != 0) {
     break_flag = true;
     break_intr = false;
     for (int i=0; i<16; i++) {
@@ -2220,17 +2218,10 @@ void CPU::do_instr(bool &run_flag) {
       }
     }
     dmc_cyc = true;
-  } else if (pi && (interrupts || start_button_interrupt)) {
+  } else if (rtclk) {
     break_flag = true;
-    break_intr = true;
-    break_addr = 063;
-
-    pi = pi_pending = false; // disable interrupts
-    pmi = ea; // Previous mode indicator
-    ea = ea_allowed; // force extended addressing
-    melov = melov_pending = false; // Drop MLO violation
-    ml = ml_pending = false; // Any program interrupt ends RESTRICT mode
-    j = 0; // and clears base sector relocation
+    break_intr = false;
+    break_addr = 061;
   } else if (melov) {
     break_flag = true;
     break_intr = true;
@@ -2242,6 +2233,19 @@ void CPU::do_instr(bool &run_flag) {
     melov = melov_pending = false;
     ml = ml_pending = false;
     j = 0; // Any program interrupt clears base sector relocation
+  } else if (pi && (interrupts || start_button_interrupt)) {
+    break_flag = true;
+    break_intr = true;
+    break_addr = 063;
+
+    pi = pi_pending = false; // disable interrupts
+    pmi = ea; // Previous mode indicator
+    ea = ea_allowed; // force extended addressing
+    // A violation still pending (not yet due) does not occur when a
+    // standard interrupt is taken (Table 4-5, note 1)
+    melov = melov_pending = false;
+    ml = ml_pending = false; // Any program interrupt ends RESTRICT mode
+    j = 0; // and clears base sector relocation
   } else {
     (void) read(p);   // Leaving the instruction in the m register
   }
