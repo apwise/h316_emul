@@ -630,7 +630,7 @@ void CPU::mem_access(bool p_not_pp1, bool store) {
   p = y;
 
   if (store)
-    write(y, m);
+    poke(y, m); // No lockout, no X update, can write the key-in loader
   else
     m = read(y);
 
@@ -738,6 +738,13 @@ void CPU::write(uint16_t addr, int16_t data) {
 
   //if (((addr >= 03000) && (addr < 03010)) || (addr == 0107))
   //  printf("Write %06o @ %06o\n", data & 0xffff, addr&0xffff );
+}
+
+void CPU::poke(uint16_t addr, uint16_t data) {
+  const uint16_t ma = addr & addr_mask;
+
+  core[ma] = data;
+  modified[ma] = 1;
 }
 
 int CPU::get_wrt_info(uint16_t addr[2], uint16_t data[2]) {

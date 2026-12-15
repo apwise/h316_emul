@@ -89,6 +89,19 @@ namespace h16 {
       return m;
     };
 
+    /*
+     * Front-panel access to memory (also used by the monitor, which
+     * stands in for the front panel). Unlike read() and write() these
+     * leave the M and Y registers alone (M holds the next instruction
+     * while the processor is running). As from the front panel, a
+     * write is not subject to memory lockout, does not update the X
+     * register, and can overwrite the key-in loader.
+     */
+    uint16_t peek(uint16_t addr) const {
+      return core[addr & addr_mask];
+    }
+    void poke(uint16_t addr, uint16_t data);
+
   private:
     const bool ea_allowed; // i.e. whether CPU has extended addressing
     const uint16_t addr_mask;
