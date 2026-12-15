@@ -900,7 +900,7 @@ void CPU::do_ADD(uint16_t instr) {
 
   if (dp) {
     unsigned addr = e_a(instr);
-    signed long da, dm, v;
+    signed long da, dm;
 
     half_cycles+=2;
 
@@ -913,14 +913,11 @@ void CPU::do_ADD(uint16_t instr) {
     if (da & 0x40000000)
       da |= ((~0ul) << 31);
 
-    v = ~(da ^ dm);        // Bit 30 is signs same
     da += dm;
-    v &= (da ^ dm);        // if signs were same and now differ
 
-    //printf("%s da=0x%08x\n", __PRETTY_FUNCTION__, da);
     a = (da >> 15) & 0xffff;
     b = da & 0x7fff;
-    c = (v >> 30) & 1;
+    c = ((da >> 31) ^ (da >> 30)) & 1;
 
     sc = original_a & 0x3f;
   }
@@ -939,7 +936,7 @@ void CPU::do_SUB(uint16_t instr) {
 
   if (dp) {
     unsigned addr = e_a(instr);
-    signed long da, dm, v;
+    signed long da, dm;
 
     half_cycles+=2;
 
@@ -952,15 +949,11 @@ void CPU::do_SUB(uint16_t instr) {
     if (da & 0x40000000)
       da |= ((~0ul) << 31);
 
-    dm = -dm;
-
-    v = ~(da ^ dm);        // Bit 30 is signs same
-    da += dm;
-    v &= (da ^ dm);        // if signs were same and now differ
+    da -= dm;
 
     a = (da >> 15) & 0xffff;
     b = da & 0x7fff;
-    c = (v >> 30) & 1;
+    c = ((da >> 31) ^ (da >> 30)) & 1;
 
     sc = original_a & 0x3f;
   } else {
