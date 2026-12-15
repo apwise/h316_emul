@@ -644,6 +644,10 @@ uint16_t CPU::e_a(uint16_t instr) { // Compute effective address
   bool indexing;
   bool first = true;
   unsigned int indirect_count = 8;
+
+  // Base sector relocation does not affect memory references
+  // caused by breaks or interrupts
+  const uint16_t jr = (break_flag) ? 0 : j;
   
   m = instr;
   y = fetched_p; // Address of instr (i.e. before increment)
@@ -661,9 +665,9 @@ uint16_t CPU::e_a(uint16_t instr) { // Compute effective address
     
     if (sec_zero) {
       if (ea || (!ea_allowed))
-        d = ((j & 0x7e00) | (m & 0x81ff));
+        d = ((jr & 0x7e00) | (m & 0x81ff));
       else
-        d = ((j & 0x3e00) | (m & 0x81ff)) | (fetched_p & 0x4000);
+        d = ((jr & 0x3e00) | (m & 0x81ff)) | (fetched_p & 0x4000);
     } else {
       if (first)
         d = ((y & 0xfe00) | (m & 0x01ff));
@@ -716,14 +720,20 @@ void CPU::write(uint16_t addr, int16_t data) {
 
   uint16_t ma = addr & addr_mask;
 
-  if (((addr ^ j) & ((ea) ? 0x7fff : 0x3fff)) == 0) {
-    x = data;
-  }
-
-  if (ml) {
+  // Memory lockout applies to the program, not to breaks
+  // (DMC transfers and RTC increments)
+  if (ml && (!break_flag)) {
     if (! prt[ma >> 9]) {
       melov_pending = prot = true;
     }
+  }
+
+  // Location 0 of the base sector tracks the X register, but only
+  // for the program: breaks (DMC transfers and RTC increments) leave
+  // X alone. A store blocked by memory lockout leaves X alone too.
+  if ((!break_flag) && (!prot) &&
+      (((addr ^ j) & ((ea) ? 0x7fff : 0x3fff)) == 0)) {
+    x = data;
   }
 
   if (((ma == 0) || (ma >= 020)) && (!prot)) {
@@ -1192,7 +1202,9 @@ void CPU::do_INA(uint16_t instr) {
   bool rerun = false;
 
   do {
-    if (ina(instr, d) != IoStatus::WAIT) {
+    // In RESTRICT mode INA is treated as an SKS (no input takes
+    // place); if it skips, A is loaded with all 1s
+    if (((ml) ? sks(instr) : ina(instr, d)) != IoStatus::WAIT) {
       increment_p();
       if (ml) {
         a = ~0;
@@ -1334,9 +1346,7 @@ void CPU::do_IRS(uint16_t instr) {
   yy = e_a(instr);
   d = read(yy) + 1;
   write(yy, d);
-  if (break_flag) {
-    melov_pending = false; // Ignore memory lockout mode
-  } else {
+  if (!break_flag) {
     increment_p((d==0) ? 1 : 0);
     if (melov_pending) {
       melov = true; // Occurs immediately
@@ -1381,12 +1391,8 @@ void CPU::do_JST(uint16_t instr) {
 
   write(yy, return_addr);
   p = yy+1;
-  if (break_flag) {
-    melov_pending = false; // Ignore memory lockout mode
-  } else {
-    if (melov_pending) {
-      melov = true; // Occurs immediately
-    }
+  if ((!break_flag) && melov_pending) {
+    melov = true; // Occurs immediately
   }
 }
 
@@ -2196,13 +2202,11 @@ void CPU::do_instr(bool &run_flag) {
   break_flag = false;
 
   /*
-   * Figure out what break, if any, to do.
+   * Figure out what break, if any, to do, in priority order
+   * (Table 2-4): DMC break, real-time clock break, memory lockout
+   * violation interrupt, standard interrupt.
    */
-  if (rtclk) {
-    break_flag = true;
-    break_intr = false;
-    break_addr = 061;
-  } else if (dmc_req != 0) {
+  if (dmc_req != 0) {
     break_flag = true;
     break_intr = false;
     for (int i=0; i<16; i++) {
@@ -2215,14 +2219,10 @@ void CPU::do_instr(bool &run_flag) {
       }
     }
     dmc_cyc = true;
-  } else if (pi && (interrupts || start_button_interrupt)) {
+  } else if (rtclk) {
     break_flag = true;
-    break_intr = true;
-    break_addr = 063;
-
-    pi = pi_pending = false; // disable interrupts
-    ea = ea_allowed; // force extended addressing
-    melov = melov_pending = false; // Drop MLO violation
+    break_intr = false;
+    break_addr = 061;
   } else if (melov) {
     break_flag = true;
     break_intr = true;
@@ -2233,6 +2233,20 @@ void CPU::do_instr(bool &run_flag) {
     ea = ea_allowed; // force extended addressing
     melov = melov_pending = false;
     ml = ml_pending = false;
+    j = 0; // Any program interrupt clears base sector relocation
+  } else if (pi && (interrupts || start_button_interrupt)) {
+    break_flag = true;
+    break_intr = true;
+    break_addr = 063;
+
+    pi = pi_pending = false; // disable interrupts
+    pmi = ea; // Previous mode indicator
+    ea = ea_allowed; // force extended addressing
+    // A violation still pending (not yet due) does not occur when a
+    // standard interrupt is taken (Table 4-5, note 1)
+    melov = melov_pending = false;
+    ml = ml_pending = false; // Any program interrupt ends RESTRICT mode
+    j = 0; // and clears base sector relocation
   } else {
     (void) read(p);   // Leaving the instruction in the m register
   }
