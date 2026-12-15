@@ -45,7 +45,10 @@ namespace h16 {
      *
      * Writing to X changes location "zero"
      */
-    void set_py(uint16_t n) {p = y = n;}
+    // Set P (and Y) from the monitor. The instruction already fetched
+    // into M (at the old P) is discarded, so that the next instruction
+    // is fetched from the new P.
+    void set_py(uint16_t n) {p = y = n; fetched = false;}
     uint16_t get_p() {return p;}
     void set_a(uint16_t n) {a = n;}
     uint16_t get_a() {return a;}
