@@ -2221,8 +2221,11 @@ void CPU::do_instr(bool &run_flag) {
     break_addr = 063;
 
     pi = pi_pending = false; // disable interrupts
+    pmi = ea; // Previous mode indicator
     ea = ea_allowed; // force extended addressing
     melov = melov_pending = false; // Drop MLO violation
+    ml = ml_pending = false; // Any program interrupt ends RESTRICT mode
+    j = 0; // and clears base sector relocation
   } else if (melov) {
     break_flag = true;
     break_intr = true;
@@ -2233,6 +2236,7 @@ void CPU::do_instr(bool &run_flag) {
     ea = ea_allowed; // force extended addressing
     melov = melov_pending = false;
     ml = ml_pending = false;
+    j = 0; // Any program interrupt clears base sector relocation
   } else {
     (void) read(p);   // Leaving the instruction in the m register
   }
