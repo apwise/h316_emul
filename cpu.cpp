@@ -644,6 +644,10 @@ uint16_t CPU::e_a(uint16_t instr) { // Compute effective address
   bool indexing;
   bool first = true;
   unsigned int indirect_count = 8;
+
+  // Base sector relocation does not affect memory references
+  // caused by breaks or interrupts
+  const uint16_t jr = (break_flag) ? 0 : j;
   
   m = instr;
   y = fetched_p; // Address of instr (i.e. before increment)
@@ -661,9 +665,9 @@ uint16_t CPU::e_a(uint16_t instr) { // Compute effective address
     
     if (sec_zero) {
       if (ea || (!ea_allowed))
-        d = ((j & 0x7e00) | (m & 0x81ff));
+        d = ((jr & 0x7e00) | (m & 0x81ff));
       else
-        d = ((j & 0x3e00) | (m & 0x81ff)) | (fetched_p & 0x4000);
+        d = ((jr & 0x3e00) | (m & 0x81ff)) | (fetched_p & 0x4000);
     } else {
       if (first)
         d = ((y & 0xfe00) | (m & 0x01ff));
@@ -716,11 +720,16 @@ void CPU::write(uint16_t addr, int16_t data) {
 
   uint16_t ma = addr & addr_mask;
 
-  if (((addr ^ j) & ((ea) ? 0x7fff : 0x3fff)) == 0) {
+  // Location 0 of the base sector tracks the X register, but only
+  // for the program: breaks (DMC transfers and RTC increments) leave
+  // X alone
+  if ((!break_flag) && (((addr ^ j) & ((ea) ? 0x7fff : 0x3fff)) == 0)) {
     x = data;
   }
 
-  if (ml) {
+  // Memory lockout applies to the program, not to breaks
+  // (DMC transfers and RTC increments)
+  if (ml && (!break_flag)) {
     if (! prt[ma >> 9]) {
       melov_pending = prot = true;
     }
@@ -1334,9 +1343,7 @@ void CPU::do_IRS(uint16_t instr) {
   yy = e_a(instr);
   d = read(yy) + 1;
   write(yy, d);
-  if (break_flag) {
-    melov_pending = false; // Ignore memory lockout mode
-  } else {
+  if (!break_flag) {
     increment_p((d==0) ? 1 : 0);
     if (melov_pending) {
       melov = true; // Occurs immediately
@@ -1381,12 +1388,8 @@ void CPU::do_JST(uint16_t instr) {
 
   write(yy, return_addr);
   p = yy+1;
-  if (break_flag) {
-    melov_pending = false; // Ignore memory lockout mode
-  } else {
-    if (melov_pending) {
-      melov = true; // Occurs immediately
-    }
+  if ((!break_flag) && melov_pending) {
+    melov = true; // Occurs immediately
   }
 }
 
