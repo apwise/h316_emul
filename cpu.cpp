@@ -1008,6 +1008,10 @@ void CPU::do_SSP(uint16_t instr [[maybe_unused]]) {
 }
 
 int16_t CPU::ex_sc(uint16_t instr) {
+  // The shift count field is a negative number, modulo 64. Despite
+  // the PRM's "up to 64 shifts may be specified", a field of 0 does
+  // zero shifts, not 64 (confirmed on a simulation of the gate-level
+  // schematics), so at most 63 shifts are possible.
   int16_t res = instr & 0x003f;
 
   if (res != 0)
