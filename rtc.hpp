@@ -53,9 +53,11 @@ namespace h16 {
   private:
   
     void master_clear();
+    void queue_next_tick();
 
     uint16_t mask;
     bool running;
+    bool tick_queued; // a TICK event is in the event queue
     bool interrupting;
   };
 }

@@ -73,6 +73,9 @@ namespace h16 {
       uint64_t event_time = get_half_cycles() + hc;
       event_queue.queue(event_time, device, reason);
     }
+    uint64_t get_microseconds() {
+      return static_cast<uint64_t>(get_half_cycles() / half_cycles_per_microsecond);
+    }
     uint64_t get_half_cycles() {
       return CPU::get_half_cycles();
     }

@@ -15,6 +15,6 @@ CP IS 316
 
 PS0001  001673  077777  
 PS0002  000021  076117  
-0205062896: limit reached
+0205062894: limit reached
 
 MON> q
