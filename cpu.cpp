@@ -1201,7 +1201,9 @@ void CPU::do_INA(uint16_t instr) {
   bool rerun = false;
 
   do {
-    if (ina(instr, d) != IoStatus::WAIT) {
+    // In RESTRICT mode INA is treated as an SKS (no input takes
+    // place); if it skips, A is loaded with all 1s
+    if (((ml) ? sks(instr) : ina(instr, d)) != IoStatus::WAIT) {
       increment_p();
       if (ml) {
         a = ~0;
