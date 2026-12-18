@@ -57,6 +57,9 @@ namespace h16 {
     void set_x(uint16_t n);
     void set_just_x(uint16_t n);
     uint16_t get_x() {return x;}
+    bool get_c() {return c;}
+    int16_t get_sc() {return sc & 0x3f;}
+    bool get_ea() {return ea;}
   
     /* 
      * Get and set sense switches
