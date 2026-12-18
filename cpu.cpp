@@ -1314,6 +1314,14 @@ void CPU::do_CAS(uint16_t instr) {
   int16_t mm;
   half_cycles += 4;
   mm = read(e_a(instr));
+  /*
+   * Note the follwing deliberately doesn't use
+   * increment_p() because some of the manipulation of
+   * the upper bits done there is incorrect for CAS and
+   * results in mismatches against gate and RTL sims.
+   *
+   * TODO: Figure out the details of exactly what does happen.
+   */
   if (a == mm)
     p += 1;
   else if (a < mm)
