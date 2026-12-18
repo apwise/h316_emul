@@ -1315,9 +1315,9 @@ void CPU::do_CAS(uint16_t instr) {
   half_cycles += 4;
   mm = read(e_a(instr));
   if (a == mm)
-    increment_p(1);
+    p += 1;
   else if (a < mm)
-    increment_p(2);
+    p += 2;
 }
 
 void CPU::do_ENB(uint16_t instr [[maybe_unused]]) {
