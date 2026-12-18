@@ -720,20 +720,19 @@ void CPU::write(uint16_t addr, int16_t data) {
 
   uint16_t ma = addr & addr_mask;
 
+  // Location 0 of the base sector tracks the X register, but only
+  // for the program: breaks (DMC transfers and RTC increments) leave
+  // X alone
+  if ((!break_flag) && (((addr ^ j) & ((ea) ? 0x7fff : 0x3fff)) == 0)) {
+    x = data;
+  }
+
   // Memory lockout applies to the program, not to breaks
   // (DMC transfers and RTC increments)
   if (ml && (!break_flag)) {
     if (! prt[ma >> 9]) {
       melov_pending = prot = true;
     }
-  }
-
-  // Location 0 of the base sector tracks the X register, but only
-  // for the program: breaks (DMC transfers and RTC increments) leave
-  // X alone. A store blocked by memory lockout leaves X alone too.
-  if ((!break_flag) && (!prot) &&
-      (((addr ^ j) & ((ea) ? 0x7fff : 0x3fff)) == 0)) {
-    x = data;
   }
 
   if (((ma == 0) || (ma >= 020)) && (!prot)) {
