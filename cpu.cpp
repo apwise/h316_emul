@@ -720,20 +720,19 @@ void CPU::write(uint16_t addr, int16_t data) {
 
   uint16_t ma = addr & addr_mask;
 
+  // Location 0 of the base sector tracks the X register, but only
+  // for the program: breaks (DMC transfers and RTC increments) leave
+  // X alone
+  if ((!break_flag) && (((addr ^ j) & ((ea) ? 0x7fff : 0x3fff)) == 0)) {
+    x = data;
+  }
+
   // Memory lockout applies to the program, not to breaks
   // (DMC transfers and RTC increments)
   if (ml && (!break_flag)) {
     if (! prt[ma >> 9]) {
       melov_pending = prot = true;
     }
-  }
-
-  // Location 0 of the base sector tracks the X register, but only
-  // for the program: breaks (DMC transfers and RTC increments) leave
-  // X alone. A store blocked by memory lockout leaves X alone too.
-  if ((!break_flag) && (!prot) &&
-      (((addr ^ j) & ((ea) ? 0x7fff : 0x3fff)) == 0)) {
-    x = data;
   }
 
   if (((ma == 0) || (ma >= 020)) && (!prot)) {
@@ -1315,10 +1314,18 @@ void CPU::do_CAS(uint16_t instr) {
   int16_t mm;
   half_cycles += 4;
   mm = read(e_a(instr));
+  /*
+   * Note the follwing deliberately doesn't use
+   * increment_p() because some of the manipulation of
+   * the upper bits done there is incorrect for CAS and
+   * results in mismatches against gate and RTL sims.
+   *
+   * TODO: Figure out the details of exactly what does happen.
+   */
   if (a == mm)
-    increment_p(1);
+    p += 1;
   else if (a < mm)
-    increment_p(2);
+    p += 2;
 }
 
 void CPU::do_ENB(uint16_t instr [[maybe_unused]]) {
