@@ -404,6 +404,9 @@ const InstrTable::Instr InstrTable::gshf {
 const InstrTable::Instr InstrTable::gena {
   "gnrc?", IT(SH), 0, "Generic group A", PD(generic_group_A)
 };
+const InstrTable::Instr InstrTable::genb {
+  "gnrc?", IT(SH), 0, "Generic group B", PD(generic_group_B)
+};
 
 
 void InstrTable::build_instr_tables()
@@ -443,6 +446,11 @@ void InstrTable::build_instr_tables()
     if (instructions[i].type == Instr::UD)
       instructions[i] = gena;
 
+  // Generic group B...
+  for (unsigned i=0x0000; i<0x0400; i++)
+    if (instructions[i].type == Instr::UD)
+      instructions[i] = genb;
+
   dispatch_table.clear();
   for (auto &ip: instructions) {
     dispatch_table.push_back(ip.exec);
@@ -479,7 +487,7 @@ void InstrTable::dump_instructions() const
 #if ((!defined(GENERIC_GROUP_A)) || defined(TEST_GENERIC_GROUP_A))
 
 const InstrTable::AliasTable_t InstrTable::HLT_alias = {
-  0000000, 0000002, 0000012
+  0000000, 0000002
 }; 
 const InstrTable::AliasTable_t InstrTable::CMA_alias {
   0140001, 0140003, 0140005, 0140007, 0140011, 0140013, 0140015, 0140017,
