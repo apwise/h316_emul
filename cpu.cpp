@@ -2334,6 +2334,7 @@ void CPU::do_instr(bool &run_flag) {
     pi = pi_pending = false; // disable interrupts
     pmi = ea; // Previous mode indicator
     ea = ea_allowed; // force extended addressing
+    ea_disable = false; // Cancel a pending DXA
     melov = melov_pending = false;
     ml = ml_pending = false;
     j = 0; // Any program interrupt clears base sector relocation
