@@ -98,6 +98,7 @@ CPU::CPU(bool hasEa)
   , addr_mask((hasEa) ? 0x7fff : 0x3fff)
   , core(addr_mask+1)
   , modified(addr_mask+1)
+  , x(0)
   , half_cycles(0) {
   const unsigned core_size = addr_mask + 1;
   unsigned i;
@@ -106,8 +107,13 @@ CPU::CPU(bool hasEa)
     core[i] = 0;
     modified[i] = 0;
   }
-  x = core[0];
-
+  /*
+   * X does not correctly track location 0 (in the general case)
+   * until a LDX/STX or a STA to 0. Since core is cleared here, it
+   * happens to match by chance. But if future changes model the
+   * non-volatility of core memory (perhaps loading its state from
+   * a file, for example) this may not remain true.
+   */
   for (i=1; i<020; i++)
     core[i] = keyin[i-1];
 
@@ -157,7 +163,6 @@ void CPU::increment_p(uint16_t n) {
 void CPU::master_clear() {
   a = 0;
   b = 0;
-  x = 0xffff;
   p = 0;
   sc = 0x3f;
   j = 0;

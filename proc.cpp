@@ -139,7 +139,6 @@ void Proc::event(int reason)
 void Proc::master_clear()
 {
   CPU::master_clear();
-
   goto_monitor_flag = false;
   ioDispatch.master_clear_devices();
   event_queue.discard_events();
