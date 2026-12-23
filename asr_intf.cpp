@@ -148,8 +148,8 @@ IoStatus AsrIntf::sks(uint16_t instr)
     case 0000: r = ready; break;
     case 0100: r = (activity == Activity::NONE); break;
     case 0400: r = !(ready && mask); break;
-    case 0500: r = ((!output_mode) && ready &&
-                    ((data_buf & 0x7f) == STOP_CODE)); break;
+    case 0500: r = !((!output_mode) && ready &&
+                     ((data_buf & 0x7f) == STOP_CODE)); break;
     default:
       p.anomaly(IoToPIntf::Level::ERROR, message(instr));
     }
