@@ -1026,6 +1026,9 @@ int16_t CPU::ex_sc(uint16_t instr) {
   if (res != 0)
     res |= (~0x003f); // Sign extend
 
+  // All shifts start by clearing C
+  c = false;
+
   return res;
 }
 
@@ -1048,7 +1051,7 @@ void CPU::do_ALS(uint16_t instr) {
   uint16_t d;
 
   lsc = ex_sc(instr);
-  c = 0;
+
   while (lsc < 0) {
     half_cycles ++;
     d = ((a & 0x7fff) << 1);
@@ -1064,6 +1067,7 @@ void CPU::do_ARR(uint16_t instr) {
   int16_t lsc;
 
   lsc = ex_sc(instr);
+
   while (lsc < 0) {
     half_cycles ++;
     c = a & 1;
@@ -1077,6 +1081,7 @@ void CPU::do_ARS(uint16_t instr) {
   int16_t lsc;
 
   lsc = ex_sc(instr);
+
   while (lsc < 0) {
     half_cycles ++;
     c = a & 1;
@@ -1090,6 +1095,7 @@ void CPU::do_LGL(uint16_t instr) {
   int16_t lsc;
 
   lsc = ex_sc(instr);
+
   while (lsc < 0) {
     half_cycles ++;
     c = (a >> 15) & 1;
@@ -1103,6 +1109,7 @@ void CPU::do_LGR(uint16_t instr) {
   int16_t lsc;
 
   lsc = ex_sc(instr);
+
   while (lsc < 0) {
     half_cycles ++;
     c = a & 1;
@@ -1116,6 +1123,7 @@ void CPU::do_LLL(uint16_t instr) {
   int16_t lsc;
 
   lsc = ex_sc(instr);
+
   while (lsc < 0) {
     half_cycles ++;
     c = (a >> 15) & 1;
@@ -1130,6 +1138,7 @@ void CPU::do_LLR(uint16_t instr) {
   int16_t lsc;
 
   lsc = ex_sc(instr);
+
   while (lsc < 0) {
     half_cycles ++;
     c = (a >> 15) & 1;
@@ -1143,8 +1152,9 @@ void CPU::do_LLR(uint16_t instr) {
 void CPU::do_LLS(uint16_t instr) {
   int16_t lsc;
   int16_t d;
+
   lsc = ex_sc(instr);
-  c = 0;
+
   while (lsc < 0) {
     half_cycles ++;
     d = ((a << 1) & 0xfffe) | ((b >> 14) & 1);
@@ -1161,6 +1171,7 @@ void CPU::do_LRL(uint16_t instr) {
   int16_t lsc;
 
   lsc = ex_sc(instr);
+
   while (lsc < 0) {
     half_cycles ++;
     c = b & 1;
@@ -1175,6 +1186,7 @@ void CPU::do_LRR(uint16_t instr) {
   int16_t lsc;
 
   lsc = ex_sc(instr);
+
   while (lsc < 0) {
     half_cycles ++;
     c = b & 1;
@@ -1189,6 +1201,7 @@ void CPU::do_LRS(uint16_t instr) {
   int16_t lsc;
 
   lsc = ex_sc(instr);
+
   while (lsc < 0) {
     half_cycles ++;
     c = b & 1;
@@ -1782,15 +1795,8 @@ void CPU::generic_shift(uint16_t instr) {
   int16_t d;
   int16_t lsc;
 
-  // XXXXX - this was missing XXXXXXXXXX
-  if ((cccc == 007) ||
-      (cccc == 017))
-    c = 0;
-  // But is it for all shifts? Or just those that
-  // set C by overflow? Matters if SC == 0. But can it be?
-  // is zero lots?
-
   lsc = ex_sc(instr);
+
   while (lsc < 0) {
     half_cycles ++;
 
