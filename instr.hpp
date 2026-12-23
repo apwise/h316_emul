@@ -188,6 +188,7 @@ namespace h16 {
     static const Instr gskp; // Generic skip
     static const Instr gshf; // Generic Shift
     static const Instr gena; // Generic Group-A
+    static const Instr genb; // Generic Group-B
   };
 }
 #endif // _INSTR_HPP_

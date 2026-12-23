@@ -377,6 +377,7 @@ namespace h16 {
 #ifdef TEST_GENERIC_GROUP_A
     void test_generic_group_A();
 #endif
+    void generic_group_B(uint16_t instr);
   };
 }
 #endif // _CPU_HPP_

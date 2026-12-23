@@ -720,10 +720,9 @@ void CPU::write(uint16_t addr, int16_t data) {
 
   uint16_t ma = addr & addr_mask;
 
-  // Location 0 of the base sector tracks the X register, but only
-  // for the program: breaks (DMC transfers and RTC increments) leave
-  // X alone
-  if ((!break_flag) && (((addr ^ j) & ((ea) ? 0x7fff : 0x3fff)) == 0)) {
+  // Location 0 of the base sector tracks the X register, including
+  // for DMC transfers
+  if (((addr ^ j) & ((ea) ? 0x7fff : 0x3fff)) == 0) {
     x = data;
   }
 
@@ -1344,10 +1343,14 @@ void CPU::do_ENB(uint16_t instr [[maybe_unused]]) {
 }
 
 void CPU::do_HLT(uint16_t instr [[maybe_unused]]) {
-  if (ml) {
+
+  // Memory Lockout Violation is only generated if
+  // m8 is clear. 
+  if (ml && ((m & 0x0100) == 0)) {
     melov_pending = true;
-  } else {
-    
+  }
+  
+  if (!ml) {
     run = false;
   }
   ++half_cycles; // 1.5 cycle instruction
@@ -1357,7 +1360,7 @@ void CPU::do_INH(uint16_t instr [[maybe_unused]]) {
   if (ml) {
     melov_pending = true;
   }
-  // Even if in memory loackout mode still treated as an inhibit
+  // Even if in memory lockout mode still treated as an inhibit
   pi_pending = pi = false;
 }
 
@@ -1704,6 +1707,7 @@ void CPU::do_EXA(uint16_t instr [[maybe_unused]]) {
 }
 
 void CPU::do_ERM(uint16_t instr [[maybe_unused]]) {
+  pi = false; // Temporarily until it is re-enabled
   pi_pending = true;
   ml_pending = true;
 }
@@ -2060,6 +2064,90 @@ void CPU::test_generic_group_A() {
 }
 
 #endif
+
+void CPU::generic_group_B(uint16_t instr) {
+  // first break the instruction into bits
+  bool M[17];
+  int i;
+
+  for (i=0; i<16; i++)
+    M[16-i] = (instr >> i) & 1;
+  M[0] = false; // (unused)
+
+  /*
+   * M16-        - HLT  x-xxx-xxx-xx0
+   * M15+ . M14+ - DBL  x-xxx-xxx-11x
+   *        M14+ - SGL  x-xxx-xxx-10x
+   * M15+ . M13+ - EXA  x-xxx-xx1-x1x
+   *        M13+ - DXA  x-xxx-xx1-xxx
+   *        M12+ - RMP  x-xxx-x1x-xxx
+   * M15+ . M11+ - INK  x-xxx-1xx-x1x
+   *        M11+ - SCA  x-xxx-1xx-xxx
+   *        M10+ - NRM  x-xx1-xxx-xxx
+   *        M9+  - IAB  x-xx1-xxx-xxx
+   *        M8+  - ENB  x-1xx-xxx-xxx
+   *        M7+  - INH  1-xxx-xxx-xxx
+   * M8+  . M7+  - ERM  1-1xx-xxx-xxx
+   */
+
+  uint64_t hc = half_cycles; // Save
+  uint64_t hc_delta = 0; // Most are 1 cycle instructions (the F cycle - already counted)
+
+  if (!M[16]) {
+    do_HLT(instr);
+    hc_delta = half_cycles - hc;
+  }
+  if (M[14]) {
+    if (M[15]) {
+      do_DBL(instr);
+    } else {
+      do_SGL(instr);
+    }
+  }
+  if (M[13]) {
+    if (M[15]) {
+      do_EXA(instr);
+    } else {
+      do_DXA(instr);
+    }
+  }
+  if (M[12]) {
+    do_RMP(instr);
+  }
+  if (M[11]) {
+    if (M[15]) {
+      do_INK(instr);
+    } else {
+      if (M[9]) {
+        do_iab_sca(instr);
+      } else {
+        do_SCA(instr);
+      }
+    }
+  }
+  if (M[10]) {
+    // This can take many cycles
+    half_cycles = hc;
+    do_NRM(instr);
+    if (hc_delta < (half_cycles - hc)) {
+      hc_delta = half_cycles - hc;
+    }
+  }
+  if (M[9]) {
+    do_IAB(instr);
+  }
+  if (M[8]) {
+    if (M[7]) {
+      do_ERM(instr);
+    } else {
+      do_ENB(instr);
+    }
+  } else if (M[7]) {
+    do_INH(instr);
+  }
+
+  half_cycles = hc + hc_delta;
+}
 
 void CPU::write_prt(unsigned int n, uint16_t v) {
   int i;
