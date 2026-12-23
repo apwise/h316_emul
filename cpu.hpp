@@ -235,7 +235,7 @@ namespace h16 {
 
     bool optimize_io_poll(uint16_t instr);
 
-    static int16_t ex_sc(uint16_t instr);
+    int16_t ex_sc(uint16_t instr);
 
     static int16_t short_add(int16_t a, int16_t m, bool &c);
     static int16_t short_sub(int16_t a, int16_t m, bool &c);
