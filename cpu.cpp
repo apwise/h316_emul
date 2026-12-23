@@ -302,6 +302,38 @@ int16_t CPU::short_sub(int16_t a, int16_t m, bool &c) {
   return r;
 }
 
+void CPU::long_add(int16_t &a, int16_t &b, bool &c, int16_t mh, int16_t ml) {
+   
+    int16_t l = b + ml;
+
+    int32_t h = (l >> 15) & 1; // Carry from low half
+
+    int32_t mm = (static_cast<int32_t>(mh) << 16) >> 16;
+    int32_t aa = (static_cast<int32_t>(a) << 16) >> 16;
+
+    h = aa + mm + h; // Upper half sum
+
+    a = h & 0xffff;
+    b = l & 0x7fff;
+    c = (h != static_cast<int32_t>(a));
+}
+
+void CPU::long_sub(int16_t &a, int16_t &b, bool &c, int16_t mh, int16_t ml) {
+
+    int16_t l = b - ml;
+
+    int32_t h = (l >> 15) & 1; // Borrow from low half
+
+    int32_t mm = (static_cast<int32_t>(mh) << 16) >> 16;
+    int32_t aa = (static_cast<int32_t>(a) << 16) >> 16;
+
+    h = aa - (mm + h); // Upper half result
+
+    a = h & 0xffff;
+    b = l & 0x7fff;
+    c = (h != static_cast<int32_t>(a));
+}
+
 /*****************************************************************
  * Add, with the C bit added in
  *****************************************************************/
@@ -913,35 +945,19 @@ void CPU::do_ACA(uint16_t instr [[maybe_unused]]) {
 }
 
 void CPU::do_ADD(uint16_t instr) {
-  int16_t original_a = a;
-
-  half_cycles+=2;
-
   if (dp) {
-    unsigned addr = e_a(instr);
-    signed long da, dm;
+    int16_t original_a = a;
+    unsigned addr = e_a(instr) & ((~0u)<<1); // lose the LSB
 
-    half_cycles+=2;
-
-    if (dp) addr &= ((~0u)<<1); // lose the LSB
-    dm = ((read(addr) & 0xffff) << 15) | (read(addr | 1) & 0x7fff);
-    if (dm & 0x40000000)
-      dm |= ((~0ul) << 31);
-
-    da = ((a & 0xffff) << 15) | (b & 0x7fff);
-    if (da & 0x40000000)
-      da |= ((~0ul) << 31);
-
-    da += dm;
-
-    a = (da >> 15) & 0xffff;
-    b = da & 0x7fff;
-    c = ((da >> 31) ^ (da >> 30)) & 1;
+    long_add(a, b, c, read(addr), read(addr | 1));
 
     sc = original_a & 0x3f;
-  }
-  else
+
+    half_cycles += 4;
+  } else {
     a = short_add(a, read(e_a(instr)), c);
+    half_cycles += 2;
+  }
 }
 
 void CPU::do_AOA(uint16_t instr [[maybe_unused]]) {
@@ -949,34 +965,18 @@ void CPU::do_AOA(uint16_t instr [[maybe_unused]]) {
 }
 
 void CPU::do_SUB(uint16_t instr) {
-  int16_t original_a = a;
-
-  half_cycles+=2;
-
   if (dp) {
-    unsigned addr = e_a(instr);
-    signed long da, dm;
+    int16_t original_a = a;
+    unsigned addr = e_a(instr) & ((~0u)<<1); // lose the LSB
 
-    half_cycles+=2;
-
-    if (dp) addr &= ((~0u)<<1); // lose the LSB
-    dm = ((read(addr) & 0xffff) << 15) | (read(addr | 1) & 0x7fff);
-    if (dm & 0x40000000)
-      dm |= ((~0ul) << 31);
-
-    da = ((a & 0xffff) << 15) | (b & 0x7fff);
-    if (da & 0x40000000)
-      da |= ((~0ul) << 31);
-
-    da -= dm;
-
-    a = (da >> 15) & 0xffff;
-    b = da & 0x7fff;
-    c = ((da >> 31) ^ (da >> 30)) & 1;
+    long_sub(a, b, c, read(addr), read(addr | 1));
 
     sc = original_a & 0x3f;
+
+    half_cycles += 4;
   } else {
     a = short_sub(a, read(e_a(instr)), c);
+    half_cycles += 2;
   }
 }
 
