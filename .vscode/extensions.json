@@ -1,0 +1,6 @@
+{
+    // Extensions needed for building, IntelliSense and debugging
+    "recommendations": [
+        "ms-vscode.cpptools"
+    ]
+}
