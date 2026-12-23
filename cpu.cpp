@@ -2247,6 +2247,7 @@ void CPU::do_instr(bool &run_flag) {
     pi = pi_pending = false; // disable interrupts
     pmi = ea; // Previous mode indicator
     ea = ea_allowed; // force extended addressing
+    ea_disable = false; // Cancel a pending DXA
     // A violation still pending (not yet due) does not occur when a
     // standard interrupt is taken (Table 4-5, note 1)
     melov = melov_pending = false;
