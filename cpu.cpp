@@ -849,9 +849,13 @@ void CPU::do_LDX(uint16_t instr) {
 void CPU::do_OTK(uint16_t instr [[maybe_unused]]) {
   half_cycles+=2;
   if (ml) {
-    if (sks(instr) != IoStatus::WAIT) {
-      increment_p();
-    }
+    /*
+     * The PRM claims that in memory lockout mode all I/O instructions
+     * (including OTK) behave like SKS. However, this is incorrect since
+     * the prevention of the skip based on decoding the device address
+     * is not affected by being in ML mode. OTK therefore behaves
+     * like a NOP.
+     */
     melov = true;
   } else {
     c = (a & 0x8000) != 0;
@@ -1274,7 +1278,7 @@ void CPU::do_SMK(uint16_t instr) {
   half_cycles+=2;
   if (ml) {
     /*
-     * The PRM claims that in memory locakout mode all I/O instructions
+     * The PRM claims that in memory lockout mode all I/O instructions
      * (including SMK) behave like SKS. However, this is incorrect since
      * the prevention of the skip based on decoding the device address
      * is not affected by being in ML mode. SMK therefore behaves
