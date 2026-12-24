@@ -240,6 +240,8 @@ namespace h16 {
     static int16_t short_add(int16_t a, int16_t m, bool &c);
     static int16_t short_sub(int16_t a, int16_t m, bool &c);
     static int16_t short_adc(int16_t a, int16_t m, bool &c);
+    static void long_add(int16_t &a, int16_t &b, bool &c, int16_t mh, int16_t ml);
+    static void long_sub(int16_t &a, int16_t &b, bool &c, int16_t mh, int16_t ml);
     static int32_t multiply(int16_t &ra, int16_t &rb, int16_t rm, int16_t &sc);
     static unsigned divide(int16_t &ra, int16_t &rb, int16_t rm, int16_t &sc, bool &cbitf);
   
