@@ -674,7 +674,7 @@ void CPU::mem_access(bool p_not_pp1, bool store) {
   fetched = false;
 }
 
-uint16_t CPU::e_a(uint16_t instr) { // Compute effective address
+uint16_t CPU::e_a(uint16_t instr, bool jmp) { // Compute effective address
   uint16_t d;
   bool sec_zero;
   bool indirect;
@@ -696,7 +696,11 @@ uint16_t CPU::e_a(uint16_t instr) { // Compute effective address
     indirect = ((m & 0x8000) != 0);
 
     if (ml && (indirect_count == 0)) {
-      melov = true;
+      if (jmp) {
+        melov_pending = true;
+      } else {
+        melov = true;
+      }
       indirect = false;
     }
     
@@ -1391,7 +1395,7 @@ void CPU::do_IRS(uint16_t instr) {
 void CPU::do_JMP(uint16_t instr) {
   uint16_t new_p;
 
-  new_p = e_a(instr);
+  new_p = e_a(instr, /* jmp = */ true);
 
   if ((new_p & addr_mask) == ((fetched_p-1) & addr_mask))
     jmp_self_minus_one = true;
