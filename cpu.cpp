@@ -148,9 +148,7 @@ CPU::~CPU() {
 }
 
 void CPU::increment_p(uint16_t n) {
-  uint16_t g = ((ea) ?
-                ((p & 0x7fff) | (m & 0x8000)) :
-                ((p & 0x3fff) | (m & 0xc000)));
+  uint16_t g = ((p & 0x7fff) | (m & 0x8000));
   uint16_t d = g + n;
 
   p = (((ea) || (!ea_allowed)) ? d :
@@ -1340,11 +1338,13 @@ void CPU::do_CAS(uint16_t instr) {
   half_cycles += 4;
   mm = read(e_a(instr));
 
-  uint16_t i = ((a > mm) ? 0 : ((a == mm) ? 1 : 2));
+  if (a <= mm) {
+    uint16_t i = ((a == mm) ? 1 : 2);
 
-  m = 0; // Temporarily for increment_p();
-  increment_p(i);
-  m = mm; // Put back contents of m register
+    m = 0; // Temporarily for increment_p();
+    increment_p(i);
+    m = mm; // Put back contents of m register
+  }
 }
 
 void CPU::do_ENB(uint16_t instr [[maybe_unused]]) {
@@ -1424,7 +1424,11 @@ void CPU::do_JST(uint16_t instr) {
     return_addr = (read(yy) & 0xc000) | (p & 0x3fff);
 
   write(yy, return_addr);
-  p = yy+1;
+  int16_t d = yy + 1;
+
+  p = (((ea) || (!ea_allowed)) ? d :
+       ((d & 0xbfff) | (fetched_p & 0x4000)));
+
   if ((!break_flag) && melov_pending) {
     melov = true; // Occurs immediately
   }
