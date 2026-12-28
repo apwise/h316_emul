@@ -1932,7 +1932,7 @@ void CPU::generic_group_A(uint16_t instr) {
   int16_t s1, s2, s=0;
   bool v;
   int d;
-  bool CLATR, CLA1R, EDAHS, EDALS, ETAHS, ETALS, EDA1R;
+  bool CLATR, CLAIL, EDAHS, EDALS, ETAHS, ETALS, EDAIL;
   bool overflow_to_c, set_c, d1_to_c;
 
   do {
@@ -1973,12 +1973,12 @@ void CPU::generic_group_A(uint16_t instr) {
 
   // T4
   CLATR = (M[11] || M[15] || M[16]);
-  CLA1R = (M[10] || M[14]);
+  CLAIL = (M[10] || M[14]);
   EDAHS = ((M[11] && M[14]) || M[15] || M[16]);
   EDALS = ((M[11] && M[13]) || M[15] || M[16]);
   ETAHS = (M[9] && M[11]);
   ETALS = (M[10] && M[11]);
-  EDA1R = ((M[8] && M[10]) || M[14]);
+  EDAIL = ((M[8] && M[10]) || M[14]);
 
   overflow_to_c = (M[9] && (!M[11]));
   set_c = (M[8] && M[9]);
@@ -1986,7 +1986,7 @@ void CPU::generic_group_A(uint16_t instr) {
 
   if (CLATR) // clear A register
     a = 0;
-  if (CLA1R) // clear A1 register
+  if (CLAIL) // clear A1 register
     a &= 0x7fff;
 
   if (EDAHS) // enable D high to A high register
@@ -1998,7 +1998,7 @@ void CPU::generic_group_A(uint16_t instr) {
   if (ETALS) // enable D transposed to A low register
     a = (a & 0xff00) | ((a | (d >> 8)) & 0x00ff);
 
-  if (EDA1R) // enable D1 to A1 register
+  if (EDAIL) // enable D1 to A1 register
     a = (a & 0x7fff) | ((a | d) & 0x8000);
 
   if (overflow_to_c)
