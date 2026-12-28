@@ -380,6 +380,9 @@ namespace h16 {
     void test_generic_group_A();
 #endif
     void generic_group_B(uint16_t instr);
+
+    // Is A normalized (A1 != A2)?
+    bool a_normalized() const {return ((a ^ (a << 1)) & 0x8000) != 0;}
   };
 }
 #endif // _CPU_HPP_
