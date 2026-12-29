@@ -148,9 +148,7 @@ CPU::~CPU() {
 }
 
 void CPU::increment_p(uint16_t n) {
-  uint16_t g = ((ea) ?
-                ((p & 0x7fff) | (m & 0x8000)) :
-                ((p & 0x3fff) | (m & 0xc000)));
+  uint16_t g = ((p & 0x7fff) | (m & 0x8000));
   uint16_t d = g + n;
 
   p = (((ea) || (!ea_allowed)) ? d :
@@ -674,7 +672,7 @@ void CPU::mem_access(bool p_not_pp1, bool store) {
   fetched = false;
 }
 
-uint16_t CPU::e_a(uint16_t instr) { // Compute effective address
+uint16_t CPU::e_a(uint16_t instr, bool jmp) { // Compute effective address
   uint16_t d;
   bool sec_zero;
   bool indirect;
@@ -696,7 +694,11 @@ uint16_t CPU::e_a(uint16_t instr) { // Compute effective address
     indirect = ((m & 0x8000) != 0);
 
     if (ml && (indirect_count == 0)) {
-      melov = true;
+      if (jmp) {
+        melov_pending = true;
+      } else {
+        melov = true;
+      }
       indirect = false;
     }
     
@@ -1336,11 +1338,13 @@ void CPU::do_CAS(uint16_t instr) {
   half_cycles += 4;
   mm = read(e_a(instr));
 
-  uint16_t i = ((a > mm) ? 0 : ((a == mm) ? 1 : 2));
+  if (a <= mm) {
+    uint16_t i = ((a == mm) ? 1 : 2);
 
-  m = 0; // Temporarily for increment_p();
-  increment_p(i);
-  m = mm; // Put back contents of m register
+    m = 0; // Temporarily for increment_p();
+    increment_p(i);
+    m = mm; // Put back contents of m register
+  }
 }
 
 void CPU::do_ENB(uint16_t instr [[maybe_unused]]) {
@@ -1391,7 +1395,7 @@ void CPU::do_IRS(uint16_t instr) {
 void CPU::do_JMP(uint16_t instr) {
   uint16_t new_p;
 
-  new_p = e_a(instr);
+  new_p = e_a(instr, /* jmp = */ true);
 
   if ((new_p & addr_mask) == ((fetched_p-1) & addr_mask))
     jmp_self_minus_one = true;
@@ -1420,7 +1424,11 @@ void CPU::do_JST(uint16_t instr) {
     return_addr = (read(yy) & 0xc000) | (p & 0x3fff);
 
   write(yy, return_addr);
-  p = yy+1;
+  int16_t d = yy + 1;
+
+  p = (((ea) || (!ea_allowed)) ? d :
+       ((d & 0xbfff) | (fetched_p & 0x4000)));
+
   if ((!break_flag) && melov_pending) {
     melov = true; // Occurs immediately
   }
@@ -1772,13 +1780,18 @@ void CPU::do_SGL(uint16_t instr [[maybe_unused]]) {
 }
 
 void CPU::do_iab_sca(uint16_t instr [[maybe_unused]]) {
-  int16_t d;
-
-  d = sc;
-
-  sc = b;
-  b = a;
-  a = d & 0x3f;
+  /*
+   * Bell's NPL DDP-516 microcoding paper gives A <- old E & '77
+   * here, but in the H316 netlist IAB loads E <- B at T3, before
+   * SCA's A <- E at T4. So A gets the old B (E11-E16 ORed into A11-A16
+   * is no change), just as for IAB alone, and it is the same as
+   * generic_group_B().
+   *
+   * (Pending a test on a real DDP-516.)
+   */
+  sc = b;   // T3: E <- B
+  b = a;    // T4: B <- D (A through the adder)
+  a = sc;   // T4: A <- E, then A11-A16 |= E11-E16
 }
 
 /*****************************************************************
@@ -1932,7 +1945,7 @@ void CPU::generic_group_A(uint16_t instr) {
   int16_t s1, s2, s=0;
   bool v;
   int d;
-  bool CLATR, CLA1R, EDAHS, EDALS, ETAHS, ETALS, EDA1R;
+  bool CLATR, CLAIL, EDAHS, EDALS, ETAHS, ETALS, EDAIL;
   bool overflow_to_c, set_c, d1_to_c;
 
   do {
@@ -1973,12 +1986,12 @@ void CPU::generic_group_A(uint16_t instr) {
 
   // T4
   CLATR = (M[11] || M[15] || M[16]);
-  CLA1R = (M[10] || M[14]);
+  CLAIL = (M[10] || M[14]);
   EDAHS = ((M[11] && M[14]) || M[15] || M[16]);
   EDALS = ((M[11] && M[13]) || M[15] || M[16]);
   ETAHS = (M[9] && M[11]);
   ETALS = (M[10] && M[11]);
-  EDA1R = ((M[8] && M[10]) || M[14]);
+  EDAIL = ((M[8] && M[10]) || M[14]);
 
   overflow_to_c = (M[9] && (!M[11]));
   set_c = (M[8] && M[9]);
@@ -1986,7 +1999,7 @@ void CPU::generic_group_A(uint16_t instr) {
 
   if (CLATR) // clear A register
     a = 0;
-  if (CLA1R) // clear A1 register
+  if (CLAIL) // clear A1 register
     a &= 0x7fff;
 
   if (EDAHS) // enable D high to A high register
@@ -1998,7 +2011,7 @@ void CPU::generic_group_A(uint16_t instr) {
   if (ETALS) // enable D transposed to A low register
     a = (a & 0xff00) | ((a | (d >> 8)) & 0x00ff);
 
-  if (EDA1R) // enable D1 to A1 register
+  if (EDAIL) // enable D1 to A1 register
     a = (a & 0x7fff) | ((a | d) & 0x8000);
 
   if (overflow_to_c)
@@ -2080,6 +2093,11 @@ void CPU::generic_group_B(uint16_t instr) {
   M[0] = false; // (unused)
 
   /*
+   * Each bit of a generic group B instruction enables its
+   * own set of controls in the F cycle, so any combination
+   * of bits does all of the corresponding operations, at
+   * the timing level at which the hardware does them:
+   *
    * M16-        - HLT  x-xxx-xxx-xx0
    * M15+ . M14+ - DBL  x-xxx-xxx-11x
    *        M14+ - SGL  x-xxx-xxx-10x
@@ -2089,26 +2107,118 @@ void CPU::generic_group_B(uint16_t instr) {
    * M15+ . M11+ - INK  x-xxx-1xx-x1x
    *        M11+ - SCA  x-xxx-1xx-xxx
    *        M10+ - NRM  x-xx1-xxx-xxx
-   *        M9+  - IAB  x-xx1-xxx-xxx
+   *        M9+  - IAB  x-x1x-xxx-xxx
    *        M8+  - ENB  x-1xx-xxx-xxx
    *        M7+  - INH  1-xxx-xxx-xxx
    * M8+  . M7+  - ERM  1-1xx-xxx-xxx
+   *
+   * The E register is held in sc (see do_IAB()).
    */
 
-  uint64_t hc = half_cycles; // Save
-  uint64_t hc_delta = 0; // Most are 1 cycle instructions (the F cycle - already counted)
+  int16_t e = sc;     // E register
+  int16_t d;          // D register
+  unsigned scr = 0;   // shift counter (cleared at TL1 of the F cycle)
+  bool azzzz = false; // repeat TL2 (after TL3)
+  bool nrmop = M[10];
 
-  if (!M[16]) {
-    do_HLT(instr);
-    hc_delta = half_cycles - hc;
+  // T3
+
+  // CLPMI: INH (and so also ERM) disables interrupts immediately
+  if (M[7]) {
+    pi = pi_pending = false;
   }
+
+  // EBETA: E <- B for IAB and for NRM
+  if (M[9] || M[10]) {
+    e = b;
+  }
+
+  // DPMOC: SGL/DBL
   if (M[14]) {
+    dp = M[15];
+  }
+
+  // EICAM: HLT sets the shift counter to all ones and sets AZZZZ
+  if (!M[16]) {
+    scr = 077;
+    azzzz = true;
+  }
+
+  // EICHL: NRM of an A that isn't normalized presets the shift
+  // counter to '40 (so it stops after 32 shifts) and sets AZZZZ.
+  // (With HLT the counter is already all ones.)
+  if (nrmop && (!azzzz) && (!a_normalized())) {
+    scr = 040;
+    azzzz = true;
+  }
+
+  // T2 (repeated while AZZZZ)
+  while (azzzz) {
+    half_cycles++;
+
+    // RUNGE: HLT stops the CPU here unless in restricted mode
+    // (if the CPU is restarted the instruction then completes)
+    if ((!M[16]) && (scr != 0) && (!ml)) {
+      run = false;
+    }
+
+    // MDSLB: NRM shifts A and B left one place. B1 is unchanged,
+    // and with M8 (as in the shift instructions) the shift is
+    // short, so A16 is filled with zero rather than from B2.
+    if (nrmop) {
+      a = ((a << 1) & 0xfffe) | ((M[8]) ? 0 : ((b >> 14) & 1));
+      b = (b & 0x8000) | ((b << 1) & 0x7ffe);
+    }
+
+    // INCSC
+    scr = (scr + 1) & 077;
+
+    // RT2FZ: NRM keeps shifting while A is not normalized
+    // and the shift counter has not reached zero
+    azzzz = (nrmop && (scr != 0) && (!a_normalized()));
+  }
+
+  // The adder output (A) goes into D
+  d = a;
+
+  // T4
+
+  // CECEL: NRM sets E to all ones, then E11-E16 <- shift
+  // counter. E11 stays zero, so E11-E16 gets the number of
+  // shifts (zero after 32 shifts).
+  if (nrmop) {
+    e = 0177700 | (scr & 037);
+  }
+
+  // M5G4G: IAB clears A and B, then A <- E, B <- D
+  if (M[9]) {
+    a = e;
+    b = d;
+  }
+
+  // EEAMD: SCA and INK clear A (unless IAB has just loaded it
+  // from E) and then A11-A16 <- E11-E16
+  if (M[11]) {
+    if (!M[9]) {
+      a = 0;
+    }
+    a |= (e & 077);
+
+    // INKOP: INK also ORs C, DP and the previous mode
+    // indicator into A1-A3
     if (M[15]) {
-      do_DBL(instr);
-    } else {
-      do_SGL(instr);
+      a |= ((c & 1) << 15) | ((dp & 1) << 14) | ((pmi & 1) << 13);
     }
   }
+
+  sc = e;
+
+  // RMP
+  if (M[12]) {
+    do_RMP(instr);
+  }
+
+  // SEXTD: DXA/EXA
   if (M[13]) {
     if (M[15]) {
       do_EXA(instr);
@@ -2116,42 +2226,23 @@ void CPU::generic_group_B(uint16_t instr) {
       do_DXA(instr);
     }
   }
-  if (M[12]) {
-    do_RMP(instr);
-  }
-  if (M[11]) {
-    if (M[15]) {
-      do_INK(instr);
-    } else {
-      if (M[9]) {
-        do_iab_sca(instr);
-      } else {
-        do_SCA(instr);
-      }
-    }
-  }
-  if (M[10]) {
-    // This can take many cycles
-    half_cycles = hc;
-    do_NRM(instr);
-    if (hc_delta < (half_cycles - hc)) {
-      hc_delta = half_cycles - hc;
-    }
-  }
-  if (M[9]) {
-    do_IAB(instr);
-  }
+
+  // PEMIL: ENB (and so also ERM) enables interrupts after the
+  // next instruction
   if (M[8]) {
-    if (M[7]) {
-      do_ERM(instr);
-    } else {
-      do_ENB(instr);
-    }
-  } else if (M[7]) {
-    do_INH(instr);
+    pi_pending = true;
   }
 
-  half_cycles = hc + hc_delta;
+  // ERMEN: ERM enters restricted mode after the next instruction
+  if (M[7] && M[8]) {
+    ml_pending = true;
+  }
+
+  // MLVEN: in restricted mode, HLT and INH are violations
+  // unless M8 is set
+  if (ml && (!M[8]) && (M[7] || (!M[16]))) {
+    melov_pending = true;
+  }
 }
 
 void CPU::write_prt(unsigned int n, uint16_t v) {
@@ -2337,7 +2428,10 @@ void CPU::do_instr(bool &run_flag) {
     break_addr = 062;
 
     pi = pi_pending = false; // disable interrupts
-    pmi = ea; // Previous mode indicator
+    // Previous mode indicator: the hardware (PMIND) latches the
+    // requested mode (SEXTF), which a DXA clears at once, even
+    // though the mode itself (EXTMD) only changes at the next JMP
+    pmi = ea && (!ea_disable);
     ea = ea_allowed; // force extended addressing
     ea_disable = false; // Cancel a pending DXA
     melov = melov_pending = false;
@@ -2349,7 +2443,10 @@ void CPU::do_instr(bool &run_flag) {
     break_addr = 063;
 
     pi = pi_pending = false; // disable interrupts
-    pmi = ea; // Previous mode indicator
+    // Previous mode indicator: the hardware (PMIND) latches the
+    // requested mode (SEXTF), which a DXA clears at once, even
+    // though the mode itself (EXTMD) only changes at the next JMP
+    pmi = ea && (!ea_disable);
     ea = ea_allowed; // force extended addressing
     ea_disable = false; // Cancel a pending DXA
     // A violation still pending (not yet due) does not occur when a

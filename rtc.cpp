@@ -69,8 +69,8 @@ void RTC::queue_next_tick()
 
 void RTC::ocp(uint16_t instr)
 {
-  switch(instr & 0700) {
-  case 0000: /* Reset interrupt request and start clock */
+  switch(instr & 01700) {
+  case 00000: /* Reset interrupt request and start clock */
     interrupting = false;
     p.clear_interrupt(SMK_MASK);
     // The clock source (mains, or the H316's R/C oscillator) runs
@@ -84,7 +84,7 @@ void RTC::ocp(uint16_t instr)
     running = true;
     break;
     
-  case 0200: /* Reset interrupt request and stop clock */
+  case 00200: /* Reset interrupt request and stop clock */
     interrupting = false;
     p.clear_interrupt(SMK_MASK);
     running = false;
@@ -99,8 +99,8 @@ IoStatus RTC::sks(uint16_t instr)
 {
   bool r = false;
 
-  switch(instr & 0700) {
-  case 0000: r = !(interrupting && mask); break;
+  switch(instr & 01500) { // Actual hardware ignores ADB09
+  case 00000: r = !(interrupting && mask); break;
     
   default:
     p.anomaly(IoToPIntf::Level::ERROR, message(instr));
