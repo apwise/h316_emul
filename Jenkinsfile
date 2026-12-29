@@ -4,7 +4,8 @@ pipeline {
 
         stage('build') {
             steps {
-                sh 'aclocal && autoconf && automake --add-missing'
+                ch 'mkdir -p m4'
+                sh 'autoreconf -i'
                 sh 'mkdir -p build install'
                 sh 'workspace=`pwd` && cd build && ../configure --prefix=${workspace}/install --enable-verif WERROR_FLAGS=-Werror'
                 sh 'cd build && make'
