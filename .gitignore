@@ -38,3 +38,5 @@ results/
 stamp-h1
 build-cmake/
 install-cmake/
+m4/
+ltmain.sh
