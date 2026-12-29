@@ -21,9 +21,8 @@ jobs:
         fetch-tags: true
     - name: auto
       run: |
-        aclocal
-        autoconf
-        automake --add-missing
+        mkdir m4
+        autoreconf -i
     - name: enable-verif
       run: |
         mkdir -p build-enable-verif install-enable-verif
