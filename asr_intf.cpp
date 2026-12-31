@@ -116,22 +116,23 @@ void AsrIntf::ocp(uint16_t instr)
   switch(instr & 0700)
     {
     case 0000:
-                                                
-      output_mode = 0;
+      output_mode = false;
       activity = Activity::NONE;
+      input_pending = false;
       ready = false;
+      output_pending = false;
       p.clear_interrupt(SMK_MASK);
       break;
 
     case 0100:
-                                                
-      output_mode = 1;
+      output_mode = true;
       activity = Activity::DUMMY;
-      ready = 1;
+      input_pending = false;
+      ready = true;
+      output_pending = false;
       p.set_interrupt(mask);
 
       p.queue(MILLISECONDS_DUMMY, *this, iEvent(DUMMY_CYCLE) );
-                        
       break;
                         
     default:
