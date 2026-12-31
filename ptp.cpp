@@ -19,9 +19,6 @@
  */
 #include "ptp.hpp"
 
-//#include <cstdlib>
-//#include <cstdio>
-//#include <cstring>
 #include <sstream>
 
 #include "iodev.hpp"
@@ -71,6 +68,7 @@ IoStatus PTP::ota(uint16_t instr, int16_t data)
       tty_file.putc(data & 0xff);
       
       ready = false;
+      p.clear_interrupt(SMK_MASK);
       
       p.queue((1000000 / SPEED), *this, Event::CHARACTER );
     }
@@ -184,6 +182,7 @@ void PTP::event(int reason)
     
   case Event::CHARACTER:
     ready = true;
+    p.set_interrupt(mask);
     break;
     
   default:
