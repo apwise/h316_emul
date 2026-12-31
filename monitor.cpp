@@ -332,7 +332,7 @@ bool Monitor::parse_bool(const std::string &s, bool &ok)
       n = 1;
       local_ok = true;
     } if ((s == "false") || (s == "FALSE") || (s == "False")) {
-      n = 1;
+      n = 0;
       local_ok = true;
     }
     
