@@ -36,8 +36,12 @@
 using namespace h16;
 
 LPT::LPT(IoToPIntf &_p)
-  : IoDev(_p) {
-  fp = NULL;
+  : IoDev(_p)
+  , fp(NULL)
+  , pending_nl(false)
+  , mask(0)
+  , scan_counter(0)
+  , line_number(0) {
   
   line[120] = '\0';
   
@@ -51,6 +55,7 @@ void LPT::master_clear() {
     fclose(fp);
   fp = NULL;
   filename.clear();
+  scan_counter = 0;
   line_number = 0;
   pending_nl = false;
 }
