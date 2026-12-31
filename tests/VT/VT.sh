@@ -49,6 +49,27 @@ x16_08t1_Test()
   return $?
 }
 
+basic_Test()
+(
+  export PATH="${workspace}/${INSTALLDIR}/bin:$PATH"
+  dir=$(mktemp -d) || exit "${jshuERROR}"
+  trap 'rm -rf -- "$dir"' EXIT
+
+  # Exercise the installed wrapper and tape with CRLF, a blank line
+  # inside the program and no newline after END.
+  printf '10 INPUT N\r\n\r\n20 PRINT N*6\r\n30 END' > "$dir/test program.bas"
+  printf '7\n' | h16-basic "$dir/test program.bas" > "$dir/output" || exit "${jshuFAIL}"
+  grep -Eq '^[[:space:]]*42[[:space:]]*$' "$dir/output" || exit "${jshuFAIL}"
+  grep -q '^30 EXIT$' "$dir/output" || exit "${jshuFAIL}"
+
+  # The emulator itself exits successfully even after a BASIC error.
+  printf '10 PRINT 1/0\n20 END\n' > "$dir/error.bas"
+  if h16-basic "$dir/error.bas" </dev/null > "$dir/output"; then
+    exit "${jshuFAIL}"
+  fi
+  grep -q '^ERROR DZ LINE 10' "$dir/output"
+)
+
 ##############################################################
 # main
 ##############################################################
