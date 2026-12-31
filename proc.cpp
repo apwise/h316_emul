@@ -50,8 +50,8 @@ Proc::Proc(bool hasEa)
   , goto_monitor_flag(false)
   , exit_code(0)
   , exit_called(false)
-  , ioDispatch(*this)
   , event_queue(*this)
+  , ioDispatch(*this)
 {
   master_clear();
 

@@ -36,6 +36,7 @@ public:
   bool call_devices(uint64_t event_time);
   void flush_events(uint64_t &event_time);
   void discard_events();
+  void discard_events(const PToIoIntf &device);
   bool next_event_time(uint64_t &event_time);
   
 private:

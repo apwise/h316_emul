@@ -51,11 +51,13 @@ bool EventQueue::call_devices(uint64_t event_time)
 
     r = true;
     
-    Event &ev(it->second);
+    Event ev(it->second);
+
+    event_queue.erase(it);
 
     ev.first.event(ev.second);
-      
-    it = event_queue.erase(it);
+
+    it = event_queue.begin();
     
     if (++event_count > MAXIMUM_EVENTS) {
       std::stringstream ss;
@@ -91,6 +93,17 @@ void EventQueue::flush_events(uint64_t &event_time)
 void EventQueue::discard_events()
 {
   event_queue.clear();
+}
+
+void EventQueue::discard_events(const PToIoIntf &device)
+{
+  event_queue_t::const_iterator it = event_queue.cbegin();
+  while (it != event_queue.cend()) {
+    event_queue_t::const_iterator cit = it++;
+    if (&(*cit).second.first == &device) {
+      event_queue.erase(cit);
+    }
+  }
 }
 
 bool EventQueue::next_event_time(uint64_t &event_time)

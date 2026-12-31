@@ -62,6 +62,6 @@ CP IS  316   MMSZ 32K
 
 PS  0001
 PS  0002
-0700000003: limit reached
+0699998786: limit reached
 
 MON> q

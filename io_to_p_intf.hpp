@@ -55,7 +55,8 @@ public:
   virtual void queue_hc(EventTime half_cycle, PToIoIntf &device, int reason) = 0;
   virtual uint64_t get_half_cycles() = 0;
   virtual uint64_t get_microseconds() = 0;
- 
+  virtual void discard_events(const PToIoIntf &device) = 0;
+
   virtual std::string get_file_name(const std::string &device_name,
                                     const std::string &extension,
                                     const std::string &description) = 0;

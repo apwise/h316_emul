@@ -17,6 +17,6 @@ MON> g'1000
 
 X16-08T1 PASS 000000001      
 X16-08T1 PASS 000000002      
-0003939443: limit reached
+0003938226: limit reached
 
 MON> q

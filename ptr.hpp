@@ -66,9 +66,6 @@ namespace h16 {
     bool ready;
     unsigned char data_buf;
 
-    bool ignore_event;
-    int events_queued;
-
     int data_count;
   };
 }

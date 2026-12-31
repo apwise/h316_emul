@@ -79,7 +79,10 @@ namespace h16 {
     uint64_t get_half_cycles() {
       return CPU::get_half_cycles();
     }
-
+    void discard_events(const PToIoIntf &device) {
+      event_queue.discard_events(device);
+    }
+    
     // Events for the Processor itself - called from MFM::event()
     void event(int reason);
   
@@ -115,19 +118,14 @@ namespace h16 {
     int exit_code;
     bool exit_called;
   
-    /*
-     * Instruction decode & dispatch
-     */
     InstrTable instr_table;
 
-    /*
-     * Devices dispatch
-     */
-    IoDispatch ioDispatch;
     EventQueue event_queue;
+    
+    IoDispatch ioDispatch;
+    
     static constexpr double cycle_time = 1.60; // Microseconds
     static constexpr double half_cycles_per_microsecond = (2.0 / cycle_time);
-  
   };
 }
 #endif // _PROC_HPP_

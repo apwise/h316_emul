@@ -70,10 +70,9 @@ void PTR::master_clear()
   tape_running = false;
   ready = false;
   
-  ignore_event = false;
-  events_queued = 0;
-
   data_count = 0;
+  
+  p.discard_events(*this);
 };
 
 IoStatus PTR::ina(uint16_t instr, int16_t &data)
@@ -159,7 +158,6 @@ void PTR::open_file()
 void PTR::start_reader()
 {
   p.queue((1000000 / SPEED), *this, Event::CHARACTER );
-  events_queued++;
   tape_running = true;
 }
 
@@ -183,14 +181,8 @@ void PTR::ocp(uint16_t instr)
   case 0100:
     
     tape_running = false;
-    if (events_queued > 0)
-      ignore_event = true;
-    /*
-     * The first event should be ignored
-     * because the tape has been stopped, it is assumed
-     * that the tape is stopped early enough to avoid
-     * losing characters.
-     */
+    p.discard_events(*this);
+    
     break;
     
   default:
@@ -232,32 +224,26 @@ void PTR::event(int reason)
     master_clear();
     break;
     
-  case Event::CHARACTER:
-    events_queued--;
-    
-    if (!ignore_event) {
-      if (ready) {
-        std::stringstream ss;
-        ss << std::dec << p.get_half_cycles() << " Character overrun";
-        p.anomaly(IoToPIntf::Level::WARNING, message(ss.str()));
-      }
-      
-      int c = tty_file.getc();
-
-      if (c == EOF) {
-        eot = true;
-        eot_counter = 0;
-      } else {
-        data_buf = c & 0xff;
-        ready = true;
-        p.set_interrupt(mask);
-        p.queue((1000000 / SPEED), *this, Event::CHARACTER );
-        events_queued++;
-      }
+  case Event::CHARACTER: {
+    if (ready) {
+      std::stringstream ss;
+      ss << std::dec << p.get_half_cycles() << " Character overrun";
+      p.anomaly(IoToPIntf::Level::WARNING, message(ss.str()));
     }
-    
-    ignore_event = false;
-    break;
+      
+    int c = tty_file.getc();
+
+    if (c == EOF) {
+      eot = true;
+      eot_counter = 0;
+      tape_running = false;
+    } else {
+      data_buf = c & 0xff;
+      ready = true;
+      p.set_interrupt(mask);
+      p.queue((1000000 / SPEED), *this, Event::CHARACTER );
+    }
+  } break;
     
   default:
     p.anomaly(IoToPIntf::Level::FATAL, uxReason(reason));
@@ -273,6 +259,8 @@ void PTR::set_filename(const std::string &_filename, unsigned subdevice) {
 
   tape_running = false;
   ready = false;
+  p.discard_events(*this);
+  p.clear_interrupt(SMK_MASK);
 
   filename = _filename;
 }
