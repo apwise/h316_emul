@@ -78,5 +78,21 @@ batch processing scripts to be constructed:
 
 h16 -t <script-file>
 
+Running BASIC programs
+----------------------
 
+With the installation's bin directory on PATH, run a numbered BASIC-16
+listing with h16-basic. For example, save these lines in square.bas:
+
+10 INPUT N
+20 PRINT N*N
+30 END
+
+    echo 7 | h16-basic square.bas
+
+This boots the supplied BASIC-16A tape, loads the listing through the
+paper tape reader and runs it. The transcript should include 49 and
+30 EXIT. This is a batch command. Pipe or redirect any INPUT responses
+as above, one per line. For programs that need no input, just run
+h16-basic program.bas.
 

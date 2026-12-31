@@ -221,7 +221,7 @@ endif()
 # ---------------------------------------------------------------------
 # Scripts, data and tapes
 
-set(H16_SCRIPTS h16-as h16-ld h16-f4)   # h16-basic and h16-pl5 not yet
+set(H16_SCRIPTS h16-as h16-ld h16-f4 h16-basic)
 
 set(pkgdatadir ${H16_FULL_PKGDATADIR})
 foreach(script ${H16_SCRIPTS})
@@ -247,6 +247,7 @@ install(FILES scripts/h16-as.m4 scripts/h16-mac.m4 scripts/h16-f4.m4
   DESTINATION ${H16_PKGDATADIR}/scripts)
 install(FILES tapes/dap-16_mod2_slst.ptp tapes/mac_slst.ptp
   tapes/ldrapm-76-palap-77.slst tapes/fortran_slst.ptp
+  tapes/basic16_ptlb_h_41286879_621_a.ptp
   DESTINATION ${H16_PKGDATADIR}/tapes)
 
 # ---------------------------------------------------------------------

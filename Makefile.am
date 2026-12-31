@@ -179,13 +179,15 @@ EXTRA_DIST = 	CMakeLists.txt \
 		scripts/h16-as.in \
 		scripts/h16-ld.in \
 		scripts/h16-f4.in \
+		scripts/h16-basic.in \
 		scripts/h16-as.m4 \
 		scripts/h16-mac.m4 \
 		scripts/h16-f4.m4 \
 		tapes/dap-16_mod2_slst.ptp \
 		tapes/mac_slst.ptp \
 		tapes/ldrapm-76-palap-77.slst \
-		tapes/fortran_slst.ptp
+		tapes/fortran_slst.ptp \
+		tapes/basic16_ptlb_h_41286879_621_a.ptp
 
 scripts = h16-as h16-ld h16-f4 h16-basic h16-pl5
 
@@ -202,14 +204,14 @@ h16-ld: $(srcdir)/scripts/h16-ld.in
 h16-f4: $(srcdir)/scripts/h16-f4.in
 	$(do_subst) < $< > $@
 
-#h16-basic: $(srcdir)/scripts/h16-basic.in
-#	$(do_subst) < $< > $@
+h16-basic: $(srcdir)/scripts/h16-basic.in
+	$(do_subst) < $< > $@
 
 #h16-pl5: $(srcdir)/scripts/h16-pl5.in
 #	$(do_subst) < $< > $@
 
 
-install-data-local: h16-as h16-ld h16-f4 # h16-basic h16-pl5
+install-data-local: h16-as h16-ld h16-f4 h16-basic
 	test -z "$(DESTDIR)$(pkgdatadir)/data" || $(mkdir_p) "$(DESTDIR)$(pkgdatadir)/data"
 	$(INSTALL_DATA) $(srcdir)/data/m4h_defines.m4 $(DESTDIR)$(pkgdatadir)/data
 	$(INSTALL_DATA) $(srcdir)/data/main.css $(DESTDIR)$(pkgdatadir)/data
@@ -217,6 +219,7 @@ install-data-local: h16-as h16-ld h16-f4 # h16-basic h16-pl5
 	test -z "$(DESTDIR)$(pkgdatadir)/scripts" || $(mkdir_p) "$(DESTDIR)$(pkgdatadir)/scripts"
 	$(INSTALL_PROGRAM) h16-as $(DESTDIR)$(pkgdatadir)/scripts
 	$(INSTALL_PROGRAM) h16-f4 $(DESTDIR)$(pkgdatadir)/scripts
+	$(INSTALL_PROGRAM) h16-basic $(DESTDIR)$(pkgdatadir)/scripts
 	$(INSTALL_PROGRAM) h16-ld $(DESTDIR)$(pkgdatadir)/scripts
 	$(INSTALL_DATA) $(srcdir)/scripts/h16-as.m4 $(DESTDIR)$(pkgdatadir)/scripts
 	$(INSTALL_DATA) $(srcdir)/scripts/h16-mac.m4 $(DESTDIR)$(pkgdatadir)/scripts
@@ -226,8 +229,9 @@ install-data-local: h16-as h16-ld h16-f4 # h16-basic h16-pl5
 	$(INSTALL_DATA) $(srcdir)/tapes/mac_slst.ptp $(DESTDIR)$(pkgdatadir)/tapes
 	$(INSTALL_DATA) $(srcdir)/tapes/ldrapm-76-palap-77.slst $(DESTDIR)$(pkgdatadir)/tapes
 	$(INSTALL_DATA) $(srcdir)/tapes/fortran_slst.ptp $(DESTDIR)$(pkgdatadir)/tapes
+	$(INSTALL_DATA) $(srcdir)/tapes/basic16_ptlb_h_41286879_621_a.ptp $(DESTDIR)$(pkgdatadir)/tapes
 
-install-exec-local:
+install-exec-local: h16-basic
 	rm -f $(bindir)/h16-as && \
 	{ ln -s $(DESTDIR)$(pkgdatadir)/scripts/h16-as $(DESTDIR)$(bindir)/h16-as || \
 	  $(INSTALL_PROGRAM) h16-as $(DESTDIR)$(bindir); }
@@ -237,6 +241,9 @@ install-exec-local:
 	rm -f $(bindir)/h16-f4 && \
 	{ ln -s $(DESTDIR)$(pkgdatadir)/scripts/h16-f4 $(DESTDIR)$(bindir)/h16-f4 || \
 	  $(INSTALL_PROGRAM) h16-f4 $(DESTDIR)$(bindir); }
+	rm -f $(DESTDIR)$(bindir)/h16-basic && \
+	{ ln -s $(pkgdatadir)/scripts/h16-basic $(DESTDIR)$(bindir)/h16-basic || \
+	  $(INSTALL_PROGRAM) h16-basic $(DESTDIR)$(bindir); }
 
 uninstall-local:
 	rm -rf $(DESTDIR)$(pkgdatadir)/tapes

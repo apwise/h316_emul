@@ -1,112 +1,78 @@
 #! /bin/bash
 
-pkgdatadir=@pkgdatadir@
+# Run a numbered program using the standalone BASIC-16A paper tape.
+set -e
+set -o pipefail
 
-#
-# For development - if the substitution hasn't happened
-# and there are still '@' characters in the value above
-#
-if [ x`echo $pkgdatadir | sed 's/[^@]//g'` != "x" ]; then
-    pkgdatadir=`dirname $0`/..
+usage="Usage: $0 source-file [< input-file]"
+if [[ $# == 1 && $1 == --help ]]; then
+    echo "$usage"
+    exit 0
 fi
-#
-# Directories based upon pkgdata
-#
-m4_dir=$pkgdatadir/scripts
-tape_dir=$pkgdatadir/tapes
+if [[ $# != 1 ]]; then
+    echo "$usage" >&2
+    exit 1
+fi
+if [[ ! -f $1 || ! -r $1 ]]; then
+    echo "Cannot read $1" >&2
+    exit 1
+fi
 
-#
-# Some programs this script uses...
-#
-sedprog="${SEDPROG-sed}"
-awkprog="${AWKPROG-awk}"
-rmprog="${RMPROG-rm}"
-mktempprog="${MKTEMPPROG-mktemp}"
-m4prog="${M4PROG-m4}"
+# The scripts and tapes directories are siblings both in the source
+# tree and after installation (including cmake --install --prefix).
+pkgdatadir='@pkgdatadir@'
+scriptdir=$(dirname "$(readlink -f "$0")")
+if [[ -d $scriptdir/../tapes ]]; then
+    pkgdatadir=$scriptdir/..
+fi
+h16prog="${H16PROG:-h16}"
+if [[ $h16prog == */* && $h16prog != /* ]]; then
+    h16prog=$PWD/$h16prog
+fi
 
-h16prog="${H16PROG-h16}"
+# The monitor splits file names at spaces and commas. Give both tapes
+# fixed names in a private directory, independent of the caller's paths.
+work=$(mktemp -d "${TMPDIR:-/tmp}/h16-basic.XXXXXXXX")
+trap 'rm -rf -- "$work"' EXIT
+cp "$pkgdatadir/tapes/basic16_ptlb_h_41286879_621_a.ptp" "$work/basic.ptp"
 
-#
-# help and usage information
-#
-usage="Usage: $0 [--help] [<source-file>]" 
-help="Options:
---help     display this help and exit."
+# LOAD stops on an empty line, not at end of tape. Ignore blank lines
+# within the listing and supply the terminator even without a final LF.
+awk '
+    { sub(/\r$/, "") }
+    /^[[:space:]]*$/ { next }
+    { print; lines++ }
+    END { if (!lines) exit 1; print "" }
+' < "$1" > "$work/source.bas" || {
+    echo "Cannot read a BASIC program from $1" >&2
+    exit 1
+}
 
-#
-# flags and values from argument parsing
-#
-have_srcnam=false
-have_objnam=false
-have_lstnam=false
+cat > "$work/monitor" <<'EOF'
+ptr basic.ptp
+g'1
+clear
+ptr &source.bas
+g'1000
+q
+EOF
 
-while test -n "$1"; do
-  case $1 in
-    -a) if [ "$#" -gt 2 ]; then
-          have_lstnam=true
-          lstnam=$2
-          shift
-          shift
-        else
-          echo "$usage"; exit 1
+# Keep ATN, use all of core, then load from the high-speed reader.
+# Feed redirected INPUT responses, then Alt-Q to quit h16 when BASIC
+# next asks for keyboard input. Never wait on a terminal in batch mode.
+(
+    cd "$work"
+    {
+        printf 'NO\nYES\nLOAD\nRUN\n'
+        if [[ ! -t 0 ]]; then
+            cat
         fi
-        continue;;
-
-    -o) if [ "$#" -gt 2 ]; then
-          have_objnam=true
-          objnam=$2
-          shift
-          shift
-        else
-          echo "$usage"; exit 1
-        fi
-        continue;;
-
-    --help) echo "$usage"; echo "$help"; exit 0;;
-
-    *)  if [ "$#" -eq 1 ]; then
-          srcnam=$1
-          have_srcnam=true
-          shift
-        else
-          echo "$usage"; exit 1
-        fi
-        break;;
-  esac
-done
-
-if [ "$have_srcnam" = false ]; then
-  echo "$usage"; exit 1
-fi
-
-#
-# Files used by this script
-#
-m4_filename=$m4_dir/h16-basic.m4
-slstnam=$tape_dir/basic16_ptlb_h_41286879_621_a.ptp
-
-#
-# Compute filenames
-#
-dirnam=`dirname $srcnam`
-basnam=`echo $srcnam | $sedprog 's/\.[^.]*$//'`
-
-if [ "$have_objnam" = false ]; then
-  objnam=$dirnam/$basnam.obj
-fi
-
-if [ "$have_lstnam" = false ]; then
-  lstnam=$dirnam/$basnam.lst
-fi
-
-tmpnam=`$mktempprog -t h16-commands.XXXXXX` || tmpnam=/tmp/h16-commands.$$
-
-$m4prog -DSLSTNAM=$slstnam -DSRCNAM=$srcnam -DLSTNAM=$lstnam -DOBJNAM=$objnam $m4_filename > $tmpnam && \
-$h16prog -t $tmpnam && \
-errors=`$awkprog -- '/WARNING OR ERROR FLAGS/{print $1}' $lstnam` && \
-echo $errors errors && \
-status=$errors
-
-$rmprog -f $tmpnam
-
-exit $status
+        printf '\033q'
+    } | "$h16prog" -t monitor
+) | awk '
+    { print }
+    /^\?RUN$/ { running = 1 }
+    !running && /^ERROR / { failed = 1 }
+    /^[0-9]+ EXIT$/ { finished = 1 }
+    END { if (failed || !running || !finished) exit 1 }
+'
